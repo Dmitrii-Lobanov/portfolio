@@ -69,7 +69,7 @@ export function proxy(request: NextRequest) {
   const destination = request.nextUrl.clone();
   destination.pathname = pagePath;
   const response =
-    explicitLocale && pagePath !== "/"
+    explicitLocale && !hasRussianTranslation && pagePath !== "/"
       ? NextResponse.rewrite(destination, { request: { headers } })
       : NextResponse.next({ request: { headers } });
 
