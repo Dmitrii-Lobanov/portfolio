@@ -1,9 +1,15 @@
 import { ArrowLeft } from "lucide-react";
 import type { Metadata } from "next";
+import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ExternalAction, SiteFooter } from "@/components/editorial";
 import { projectPresentations } from "@/components/project-presentation";
+import { cpaRussianProject } from "@/content/case-studies/cpa.ru";
+import { kanbanRussianProject } from "@/content/case-studies/kanban.ru";
+import { polarisRussianProject } from "@/content/case-studies/polaris.ru";
+import { wikiRussianProject } from "@/content/case-studies/wiki.ru";
+import { wikiMastersRussianProject } from "@/content/case-studies/wikimasters.ru";
 import { getProject, projects } from "@/content/portfolio";
 import { cn } from "@/lib/utils";
 
@@ -15,13 +21,47 @@ export function generateStaticParams() {
   return projects.map(({ slug }) => ({ slug }));
 }
 
+const russianProjects = {
+  "cpa-platform": cpaRussianProject,
+  "reliable-kanban": kanbanRussianProject,
+  "frontend-engineering-wiki": wikiRussianProject,
+  polaris: polarisRussianProject,
+  wikimasters: wikiMastersRussianProject,
+};
+
+function hasRussianCopy(slug: string): slug is keyof typeof russianProjects {
+  return Object.hasOwn(russianProjects, slug);
+}
+
+async function getRussianCopy(slug: string) {
+  return hasRussianCopy(slug) &&
+    (await headers()).get("x-portfolio-locale") === "ru"
+    ? russianProjects[slug]
+    : undefined;
+}
+
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const project = getProject((await params).slug);
   if (!project) return {};
 
+  const translation = await getRussianCopy(project.slug);
+  const russian = Boolean(translation);
+  const copy = translation ?? project;
+
   return {
-    title: `${project.name} | Dmitrii Lobanov`,
-    description: project.summary,
+    title: `${copy.name} | ${russian ? "Дмитрий Лобанов" : "Dmitrii Lobanov"}`,
+    description: copy.summary,
+    ...(hasRussianCopy(project.slug) && {
+      alternates: {
+        canonical: russian
+          ? `/ru/work/${project.slug}`
+          : `/en/work/${project.slug}`,
+        languages: {
+          en: `/en/work/${project.slug}`,
+          ru: `/ru/work/${project.slug}`,
+        },
+      },
+    }),
   };
 }
 
@@ -29,6 +69,9 @@ export default async function ProjectPage({ params }: Props) {
   const project = getProject((await params).slug);
   if (!project) notFound();
 
+  const translation = await getRussianCopy(project.slug);
+  const russian = Boolean(translation);
+  const copy = translation ?? project;
   const presentation = projectPresentations[project.slug];
   const { CaseStudy, HeroVisual, OutcomeDetail } = presentation;
 
@@ -39,66 +82,75 @@ export default async function ProjectPage({ params }: Props) {
       <section
         className={cn("project-detail-hero", presentation.heroClassName)}
       >
-        <Link href="/work" className="action-link back-link">
-          <ArrowLeft size={15} /> All work
+        <Link
+          href={russian ? "/ru/work" : "/en/work"}
+          className="action-link back-link"
+        >
+          <ArrowLeft size={15} /> {russian ? "Все проекты" : "All work"}
         </Link>
         <div className="project-detail-title">
           <div>
             <p className="eyebrow">
-              {project.index} / {project.label}
+              {project.index} / {copy.label}
             </p>
-            <h1>{project.name}</h1>
+            <h1>{copy.name}</h1>
           </div>
-          <p>{project.summary}</p>
-          <HeroVisual project={project} />
+          <p>{copy.summary}</p>
+          <HeroVisual project={project} russian={russian} />
         </div>
         <dl className="project-facts">
           <div>
-            <dt>Role</dt>
-            <dd>{project.role}</dd>
+            <dt>{russian ? "Роль" : "Role"}</dt>
+            <dd>{copy.role}</dd>
           </div>
           <div>
-            <dt>Period</dt>
-            <dd>{project.period}</dd>
+            <dt>{russian ? "Период" : "Period"}</dt>
+            <dd>{copy.period}</dd>
           </div>
           <div>
-            <dt>{presentation.factLabel}</dt>
-            <dd>{project.scale}</dd>
+            <dt>
+              {russian
+                ? presentation.factLabel === "Focus"
+                  ? "Фокус"
+                  : "Масштаб"
+                : presentation.factLabel}
+            </dt>
+            <dd>{copy.scale}</dd>
           </div>
           <div>
-            <dt>Status</dt>
-            <dd>{project.status}</dd>
+            <dt>{russian ? "Статус" : "Status"}</dt>
+            <dd>{copy.status}</dd>
           </div>
         </dl>
       </section>
 
-      <CaseStudy />
+      <CaseStudy russian={russian} />
 
       <section className={cn("project-outcome", presentation.outcomeClassName)}>
         <p className="eyebrow eyebrow-light">
-          {presentation.outcomeStep} / Outcome
+          {presentation.outcomeStep} / {russian ? "Результат" : "Outcome"}
         </p>
-        <h2>{project.outcome}</h2>
-        {OutcomeDetail && <OutcomeDetail />}
+        <h2>{copy.outcome}</h2>
+        {OutcomeDetail && <OutcomeDetail russian={russian} />}
         <div className="project-actions">
           {project.demo && (
             <ExternalAction href={project.demo}>
-              Open live product
+              {russian ? "Открыть приложение" : "Open live product"}
             </ExternalAction>
           )}
           {project.repository && (
             <ExternalAction href={project.repository}>
-              View source
+              {russian ? "Посмотреть исходный код" : "View source"}
             </ExternalAction>
           )}
           {project.article && (
             <ExternalAction href={project.article}>
-              Read full study
+              {russian ? "Читать полный разбор (EN)" : "Read full study"}
             </ExternalAction>
           )}
         </div>
       </section>
-      <SiteFooter />
+      <SiteFooter locale={russian ? "ru" : "en"} />
     </main>
   );
 }

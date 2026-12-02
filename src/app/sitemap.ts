@@ -13,7 +13,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     "/about",
     "/contact",
   ];
-  return [
+  const pages = [
     ...routes.map((route) => ({
       url: `${base}${route}`,
       changeFrequency: "monthly" as const,
@@ -30,4 +30,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.8,
     })),
   ];
+
+  return pages.flatMap(({ url, ...entry }) => {
+    const path = url.slice(base.length);
+    const languages = {
+      en: `${base}/en${path}`,
+      ru: `${base}/ru${path}`,
+    };
+
+    return Object.values(languages).map((localizedUrl) => ({
+      ...entry,
+      url: localizedUrl,
+      alternates: { languages },
+    }));
+  });
 }

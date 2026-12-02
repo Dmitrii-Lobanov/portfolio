@@ -8,12 +8,13 @@ import {
   WikiMastersArticle,
   WikiMastersCaseStudy,
 } from "@/components/wikimasters-case-study";
+import { wikiMastersRussianOutcome } from "@/content/case-studies/wikimasters.ru";
 import type { Project, ProjectSlug } from "@/content/portfolio";
 
 type ProjectPresentation = {
-  CaseStudy: ComponentType;
-  HeroVisual: ComponentType<{ project: Project }>;
-  OutcomeDetail?: ComponentType;
+  CaseStudy: ComponentType<{ russian?: boolean }>;
+  HeroVisual: ComponentType<{ project: Project; russian?: boolean }>;
+  OutcomeDetail?: ComponentType<{ russian?: boolean }>;
   factLabel: "Scale" | "Focus";
   heroClassName: string;
   mainClassName?: string;
@@ -25,11 +26,13 @@ function InstrumentHero({ project }: { project: Project }) {
   return <ProjectInstrument project={project} />;
 }
 
-function WikiMastersHero() {
-  return <WikiMastersArticle />;
+function WikiMastersHero({ russian }: { russian?: boolean }) {
+  return <WikiMastersArticle russian={russian} />;
 }
 
-function WikiMastersOutcome() {
+function WikiMastersOutcome({ russian }: { russian?: boolean }) {
+  if (russian)
+    return <p className="wm-outcome-copy">{wikiMastersRussianOutcome}</p>;
   return (
     <p className="wm-outcome-copy">
       Authenticated authors create and edit articles with tags and media.
@@ -40,29 +43,29 @@ function WikiMastersOutcome() {
   );
 }
 
-function KanbanOutcome() {
+function KanbanOutcome({ russian = false }: { russian?: boolean }) {
   return (
     <div className="kanban-outcome-signal" aria-hidden="true">
       <div>
         <i />
-        <span>Immediate</span>
-        <small>local intent</small>
+        <span>{russian ? "Мгновенно" : "Immediate"}</span>
+        <small>{russian ? "действие пользователя" : "local intent"}</small>
       </div>
       <b>
         <i />
       </b>
       <div>
         <i />
-        <span>Validated</span>
-        <small>server authority</small>
+        <span>{russian ? "Проверено" : "Validated"}</span>
+        <small>{russian ? "проверка сервера" : "server authority"}</small>
       </div>
       <b>
         <i />
       </b>
       <div>
         <i />
-        <span>Durable</span>
-        <small>accepted state</small>
+        <span>{russian ? "Сохранено" : "Durable"}</span>
+        <small>{russian ? "состояние подтверждено" : "accepted state"}</small>
       </div>
     </div>
   );

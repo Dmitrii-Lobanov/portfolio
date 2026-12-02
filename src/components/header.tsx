@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useRef } from "react";
+import { useEffect, useRef } from "react";
 import { GithubIcon, LinkedinIcon } from "@/components/icons";
 
 const navItems = [
@@ -12,23 +12,70 @@ const navItems = [
   { name: "About", href: "/about" },
 ];
 
-export function Header() {
+export function Header({ preference }: { preference: "en" | "ru" }) {
   const pathname = usePathname();
+  const pagePath = pathname.replace(/^\/(en|ru)(?=\/|$)/, "") || "/";
+  const selected = /^\/ru(?=\/|$)/.test(pathname)
+    ? "ru"
+    : /^\/en(?=\/|$)/.test(pathname)
+      ? "en"
+      : preference;
+  const russian = selected === "ru";
+  const contentLanguage =
+    russian &&
+    (pagePath === "/" ||
+      pagePath === "/thinking" ||
+      pagePath === "/thinking/knowledge-base" ||
+      pagePath === "/thinking/articles" ||
+      pagePath === "/thinking/edge-case-inc" ||
+      pagePath === "/thinking/edge-case-inc/websocket-duplicate-events" ||
+      pagePath === "/about" ||
+      pagePath === "/contact" ||
+      pagePath === "/work" ||
+      pagePath === "/work/cpa-platform" ||
+      pagePath === "/work/reliable-kanban" ||
+      pagePath === "/work/frontend-engineering-wiki" ||
+      pagePath === "/work/polaris" ||
+      pagePath === "/work/wikimasters")
+      ? "ru"
+      : "en";
+  useEffect(() => {
+    document.documentElement.lang = contentLanguage;
+  }, [contentLanguage]);
+  const home = `/${selected}`;
+  const onHome = pagePath === "/";
+  const alternatePath = pagePath === "/" ? "" : pagePath;
+  const labels = russian ? ["Главная", "Проекты", "Заметки", "Обо мне"] : null;
+  const items = navItems.map((item, index) => ({
+    name: labels?.[index] ?? item.name,
+    href: index === 0 ? home : item.href,
+  }));
   const menuRef = useRef<HTMLDetailsElement>(null);
   const closeMenu = () => {
     if (menuRef.current) menuRef.current.open = false;
   };
   const isActive = (href: string) =>
-    href === "/" ? pathname === "/" : pathname.startsWith(href);
+    href === home
+      ? onHome
+      : pagePath === href || pagePath.startsWith(`${href}/`);
 
   return (
     <header className="site-header" data-scroll-header>
-      <nav aria-label="Main navigation">
-        <Link href="/" className="wordmark" aria-label="Dmitrii Lobanov, home">
+      <nav
+        lang={selected}
+        aria-label={russian ? "Основная навигация" : "Main navigation"}
+      >
+        <Link
+          href={home}
+          className="wordmark"
+          aria-label={
+            russian ? "Дмитрий Лобанов, главная" : "Dmitrii Lobanov, home"
+          }
+        >
           DL<span>/</span>
         </Link>
         <div className="nav-links">
-          {navItems.map((item) => (
+          {items.map((item) => (
             <Link
               key={item.name}
               href={item.href}
@@ -40,10 +87,31 @@ export function Header() {
           ))}
         </div>
         <div className="nav-actions">
+          <fieldset className="nav-language">
+            <legend className="sr-only">{russian ? "Язык" : "Language"}</legend>
+            <a
+              href={`/en${alternatePath}`}
+              hrefLang="en"
+              lang="en"
+              aria-label="English"
+              aria-current={selected === "en" ? "page" : undefined}
+            >
+              EN
+            </a>
+            <a
+              href={`/ru${alternatePath}`}
+              hrefLang="ru"
+              lang="ru"
+              aria-label="Русский"
+              aria-current={selected === "ru" ? "page" : undefined}
+            >
+              RU
+            </a>
+          </fieldset>
           <details className="nav-menu" ref={menuRef}>
-            <summary aria-label="Open site navigation">Menu</summary>
+            <summary>{russian ? "Меню" : "Menu"}</summary>
             <div>
-              {navItems.map((item) => (
+              {items.map((item) => (
                 <Link
                   key={item.name}
                   href={item.href}
@@ -61,7 +129,11 @@ export function Header() {
             href="https://www.linkedin.com/in/dmitrii-lobanov/"
             target="_blank"
             rel="noreferrer"
-            aria-label="Dmitrii Lobanov on LinkedIn"
+            aria-label={
+              russian
+                ? "Дмитрий Лобанов в LinkedIn"
+                : "Dmitrii Lobanov on LinkedIn"
+            }
             title="LinkedIn"
           >
             <LinkedinIcon width={17} height={17} aria-hidden="true" />
@@ -71,17 +143,22 @@ export function Header() {
             href="https://github.com/Dmitrii-Lobanov"
             target="_blank"
             rel="noreferrer"
-            aria-label="Dmitrii Lobanov on GitHub"
+            aria-label={
+              russian
+                ? "Дмитрий Лобанов на GitHub"
+                : "Dmitrii Lobanov on GitHub"
+            }
             title="GitHub"
           >
             <GithubIcon width={17} height={17} aria-hidden="true" />
           </a>
           <Link
             href="/contact"
-            className={`button-tactile nav-contact${pathname.startsWith("/contact") ? " is-active" : ""}`}
-            aria-current={pathname.startsWith("/contact") ? "page" : undefined}
+            className={`button-tactile nav-contact${isActive("/contact") ? " is-active" : ""}`}
+            aria-current={isActive("/contact") ? "page" : undefined}
           >
-            Let&apos;s talk <span aria-hidden="true">↗</span>
+            {russian ? "Связаться" : "Let's talk"}{" "}
+            <span aria-hidden="true">↗</span>
           </Link>
         </div>
       </nav>

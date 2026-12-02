@@ -70,11 +70,22 @@ export function ExternalAction({
   );
 }
 
-export function SiteFooter() {
+export function SiteFooter({ locale = "en" }: { locale?: "en" | "ru" }) {
+  const russian = locale === "ru";
+  const firstYear = 2026;
+  const currentYear = new Date().getFullYear();
+  const copyrightYears =
+    currentYear === firstYear ? firstYear : `${firstYear}-${currentYear}`;
   return (
     <footer className="site-footer">
-      <span>© {new Date().getFullYear()} Dmitrii Lobanov</span>
-      <span>Systems · Product · Engineering knowledge</span>
+      <span>
+        © {copyrightYears} {russian ? "Дмитрий Лобанов" : "Dmitrii Lobanov"}
+      </span>
+      <span>
+        {russian
+          ? "Системы · Продукт · Инженерная практика"
+          : "Systems · Product · Engineering knowledge"}
+      </span>
     </footer>
   );
 }
