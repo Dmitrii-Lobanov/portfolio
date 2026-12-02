@@ -25,7 +25,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
     title: `${text.title} — Edge Case Inc.`,
     description: text.summary,
     alternates: {
-      canonical: russian ? `/ru${path}` : path,
+      canonical: russian ? `/ru${path}` : `/en${path}`,
       languages: { en: `/en${path}`, ru: `/ru${path}` },
     },
   };

@@ -1,12 +1,40 @@
 import { type NextRequest, NextResponse } from "next/server";
 
+function prefersRussian(acceptLanguage: string | null) {
+  let language = "";
+  let bestWeight = 0;
+
+  for (const entry of (acceptLanguage ?? "").split(",")) {
+    const [tag, ...parameters] = entry.trim().toLowerCase().split(";");
+    const quality = parameters
+      .map((parameter) => parameter.trim())
+      .find((parameter) => parameter.startsWith("q="));
+    const weight = quality === undefined ? 1 : Number(quality.slice(2));
+    if (tag && weight > bestWeight && weight <= 1) {
+      language = tag.split("-")[0];
+      bestWeight = weight;
+    }
+  }
+
+  return language === "ru";
+}
+
 export function proxy(request: NextRequest) {
   const { pathname } = request.nextUrl;
   const match = /^\/(en|ru)(?=\/|$)/.exec(pathname);
   const explicitLocale = match?.[1];
   const pagePath = match ? pathname.slice(match[0].length) || "/" : pathname;
   const preference = request.cookies.get("portfolio-language")?.value;
-  const locale = explicitLocale ?? (preference === "ru" ? "ru" : "en");
+  const detectedRussian =
+    request.headers.get("x-vercel-ip-country") === "RU" ||
+    prefersRussian(request.headers.get("accept-language"));
+  const locale =
+    explicitLocale ??
+    (preference === "ru" || preference === "en"
+      ? preference
+      : detectedRussian
+        ? "ru"
+        : "en");
   const hasRussianTranslation =
     pagePath === "/" ||
     pagePath === "/thinking" ||

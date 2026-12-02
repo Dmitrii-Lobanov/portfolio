@@ -17,8 +17,8 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "Избранные проекты и инженерные кейсы Дмитрия Лобанова."
       : "Production systems, public products, and engineering case studies by Dmitrii Lobanov.",
     alternates: {
-      canonical: russian ? "/ru/work" : "/work",
-      languages: { en: "/work", ru: "/ru/work" },
+      canonical: russian ? "/ru/work" : "/en/work",
+      languages: { en: "/en/work", ru: "/ru/work" },
     },
   };
 }

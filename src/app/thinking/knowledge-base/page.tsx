@@ -36,7 +36,7 @@ export async function generateMetadata(): Promise<Metadata> {
     alternates: {
       canonical: russian
         ? "/ru/thinking/knowledge-base"
-        : "/thinking/knowledge-base",
+        : "/en/thinking/knowledge-base",
       languages: {
         en: "/en/thinking/knowledge-base",
         ru: "/ru/thinking/knowledge-base",

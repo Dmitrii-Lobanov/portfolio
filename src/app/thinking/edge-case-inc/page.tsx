@@ -26,7 +26,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "Визуальные расследования инженерных инцидентов: от работы кода до последствий для продукта."
       : "Visual engineering investigations: follow unexpected behavior through runtime ownership, user workflows, and business consequences.",
     alternates: {
-      canonical: russian ? `/ru${edgePath}` : edgePath,
+      canonical: russian ? `/ru${edgePath}` : `/en${edgePath}`,
       languages: { en: `/en${edgePath}`, ru: `/ru${edgePath}` },
     },
   };

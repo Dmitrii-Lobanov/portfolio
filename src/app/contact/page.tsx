@@ -24,7 +24,7 @@ export async function generateMetadata(): Promise<Metadata> {
   return {
     title: russian ? "Контакты | Дмитрий Лобанов" : "Contact | Dmitrii Lobanov",
     alternates: {
-      canonical: russian ? "/ru/contact" : "/contact",
+      canonical: russian ? "/ru/contact" : "/en/contact",
       languages: { en: "/en/contact", ru: "/ru/contact" },
     },
   };

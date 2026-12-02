@@ -55,9 +55,9 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
       alternates: {
         canonical: russian
           ? `/ru/work/${project.slug}`
-          : `/work/${project.slug}`,
+          : `/en/work/${project.slug}`,
         languages: {
-          en: `/work/${project.slug}`,
+          en: `/en/work/${project.slug}`,
           ru: `/ru/work/${project.slug}`,
         },
       },

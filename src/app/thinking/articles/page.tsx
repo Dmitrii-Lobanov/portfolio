@@ -28,7 +28,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "Статьи о производительности React, продуктовых сценариях и архитектуре фронтенда."
       : "Production field notes on React performance, product workflows, system boundaries, and frontend architecture.",
     alternates: {
-      canonical: russian ? "/ru/thinking/articles" : "/thinking/articles",
+      canonical: russian ? "/ru/thinking/articles" : "/en/thinking/articles",
       languages: { en: "/en/thinking/articles", ru: "/ru/thinking/articles" },
     },
   };

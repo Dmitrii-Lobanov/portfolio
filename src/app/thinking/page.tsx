@@ -20,7 +20,7 @@ export async function generateMetadata(): Promise<Metadata> {
       ? "База знаний по фронтенду, разборы инцидентов и статьи об архитектуре."
       : "Engineering knowledge through a structured wiki, serialized system stories, and production-grounded essays.",
     alternates: {
-      canonical: russian ? "/ru/thinking" : "/thinking",
+      canonical: russian ? "/ru/thinking" : "/en/thinking",
       languages: { en: "/en/thinking", ru: "/ru/thinking" },
     },
   };
