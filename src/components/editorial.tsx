@@ -72,11 +72,14 @@ export function ExternalAction({
 
 export function SiteFooter({ locale = "en" }: { locale?: "en" | "ru" }) {
   const russian = locale === "ru";
+  const firstYear = 2026;
+  const currentYear = new Date().getFullYear();
+  const copyrightYears =
+    currentYear === firstYear ? firstYear : `${firstYear}-${currentYear}`;
   return (
     <footer className="site-footer">
       <span>
-        © {new Date().getFullYear()}{" "}
-        {russian ? "Дмитрий Лобанов" : "Dmitrii Lobanov"}
+        © {copyrightYears} {russian ? "Дмитрий Лобанов" : "Dmitrii Lobanov"}
       </span>
       <span>
         {russian
