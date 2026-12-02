@@ -132,7 +132,7 @@ export const cpaRussian = {
 }>;
 
 export const cpaRussianProject = {
-  name: "Финтех-платформа Tinkoff",
+  name: "Финтех-платформа Т-Банка",
   label: "Финтех · Партнёрская CPA-платформа",
   status: "Избранный кейс",
   summary:

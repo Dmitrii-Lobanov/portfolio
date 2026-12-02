@@ -182,7 +182,7 @@ export default async function AboutPage() {
         <div className="about-role">
           <div>
             <span>{copy.seniorPeriod}</span>
-            <strong>Tinkoff / T-Bank</strong>
+            <strong>{russian ? "Т-Банк" : "Tinkoff / T-Bank"}</strong>
           </div>
           <div>
             <h3>{copy.seniorDeveloper}</h3>
@@ -198,7 +198,7 @@ export default async function AboutPage() {
         <div className="about-role">
           <div>
             <span>{copy.developerPeriod}</span>
-            <strong>Tinkoff / T-Bank</strong>
+            <strong>{russian ? "Т-Банк" : "Tinkoff / T-Bank"}</strong>
           </div>
           <div>
             <h3>{copy.developer}</h3>

@@ -10,6 +10,11 @@ export function WorkCapabilityMap({
   projects: Project[];
   russian: boolean;
 }) {
+  const projectName = (project: Project) =>
+    russian && project.slug === "cpa-platform"
+      ? "Т-Банк"
+      : workProjectPresentations[project.slug].shortName;
+
   return (
     <section
       className="work-capability-section"
@@ -56,7 +61,7 @@ export function WorkCapabilityMap({
               key={project.slug}
             >
               <small>{project.index}</small>
-              {workProjectPresentations[project.slug].shortName}
+              {projectName(project)}
             </Link>
           ))}
           <i className="constellation-packet constellation-packet-a" />
@@ -89,7 +94,7 @@ export function WorkCapabilityMap({
                 <tr className="capability-matrix-row" key={project.slug}>
                   <th scope="row">
                     <small>{project.index}</small>
-                    {presentation.shortName}
+                    {projectName(project)}
                   </th>
                   {capabilities.map((capability) => {
                     const active =
