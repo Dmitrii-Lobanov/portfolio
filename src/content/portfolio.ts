@@ -90,14 +90,14 @@ export const projects: Project[] = [
     label: "Independent product · Async reliability",
     status: "Live",
     summary:
-      "A full-stack Kanban system built to make drag-and-drop feel immediate while protecting task state when requests fail, sessions overlap, or clients fall behind.",
+      "A collaborative React board that keeps moves consistent across tabs when replies are lost, arrive late, or live updates are missed.",
     context:
-      "A board can optimistically move a task in the browser, but the server may reject the request, another session may have changed the same task, or the user may no longer have permission to edit it. The interface had to feel fast without pretending every write succeeds.",
+      "Two people can move the same card while replies and live updates arrive out of order. I separate what happened to a request from where the card belongs now.",
     role: "Product engineer",
     period: "2026",
     scale: "Web + API + database",
     outcome:
-      "Moves respond immediately. Failed writes roll back. Stale updates are rejected.",
+      "Lost replies can be retried. Late replies preserve newer placement. Reconnected tabs catch up.",
     nodes: [
       "Intent",
       "Optimistic state",
@@ -107,32 +107,31 @@ export const projects: Project[] = [
     ],
     decisions: [
       {
-        constraint: "Users expect instant drag-and-drop",
-        decision: "Make failure reversible with scoped snapshots",
-        tradeoff: "Every move needs an explicit recovery path",
-        result: "Immediate feedback without pretending every write succeeds",
+        constraint: "Lost reply",
+        decision: "No reply does not mean no move.",
+        tradeoff:
+          "The client retains the original request; the API must store its committed outcome.",
+        result: "Same intent · same operation ID",
       },
       {
-        constraint: "Concurrent edits can overwrite newer data",
-        decision: "Reject stale writes with version checks",
-        tradeoff: "An old session must explain the conflict and refresh",
-        result: "Newer task state is protected from silent overwrite",
+        constraint: "Late reply",
+        decision: "An older success stays in the past.",
+        tradeoff:
+          "The client compares placement revisions supplied by the API.",
+        result: "Compare revisions · preserve newer placement",
       },
       {
-        constraint: "Frontend and API evolve independently",
-        decision: "Keep transport contracts typed and visible",
-        tradeoff: "Contract changes become deliberate coordination work",
-        result: "The UI, API, and database agree on one task lifecycle",
-      },
-      {
-        constraint: "Permission can change between render and write",
-        decision: "Treat authorization as part of the transition",
-        tradeoff: "The server remains the final authority",
-        result: "Only valid moves become durable state",
+        constraint: "Reconnect",
+        decision: "Catch up on the board, not every event.",
+        tradeoff:
+          "A full snapshot costs bandwidth but avoids missed-event replay and cursor recovery.",
+        result: "Newer board revision · fresh snapshot",
       },
     ],
     repository: "https://github.com/Dmitrii-Lobanov/kanban-board",
     demo: "https://kanban-board-psi-taupe.vercel.app/",
+    article:
+      "https://medium.com/@dmitriilobanov3/keeping-a-react-ui-in-sync-when-requests-and-live-updates-arrive-out-of-order-def810d2a4cf",
   },
   {
     slug: "frontend-engineering-wiki",

@@ -103,16 +103,16 @@ export const homeSectionCopy = {
   kanban: {
     en: {
       kicker: "02 / Independent product · Reliable Kanban",
-      title: "Immediate feedback. Recoverable moves.",
+      title: "Two tabs. One shared board.",
       description:
-        "Drag-and-drop updates immediately. Failed moves roll back, stale writes are rejected, and unrelated tasks stay available while a move is pending.",
+        "A collaborative React board that keeps moves consistent across tabs when replies are lost, arrive late, or live updates are missed. I demonstrate all three recovery paths in two tabs.",
       action: "Open the project",
     },
     ru: {
       kicker: "02 / Независимый продукт · Reliable Kanban",
-      title: "Мгновенный отклик и откат при сбоях",
+      title: "Две вкладки. Одна общая доска.",
       description:
-        "Карточка перемещается сразу. Если сохранить изменение не удаётся, она возвращается на прежнее место. Сервер отклоняет записи с устаревшей версией, а с остальными задачами можно работать, пока перемещение сохраняется.",
+        "Совместная доска на React: перемещения согласуются между вкладками, даже если ответ потерялся, пришёл позже или обновления были пропущены. Все три сценария показываю в демо с двумя вкладками.",
       action: "Открыть проект",
     },
   },

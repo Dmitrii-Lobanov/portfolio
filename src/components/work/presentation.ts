@@ -38,8 +38,8 @@ export const workProjectPresentations: Record<
   },
   "reliable-kanban": {
     capabilities: ["Architecture", "Reliability", "Product UX", "Data"],
-    evidenceCaption: "writes reject stale task updates explicitly",
-    evidenceSignal: "Versioned",
+    evidenceCaption: "lost replies · late replies · missed live updates",
+    evidenceSignal: "3 recovery scenarios",
     focus: "Optimistic UX · concurrency · recovery",
     shortName: "Kanban",
   },
