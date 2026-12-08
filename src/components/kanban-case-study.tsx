@@ -1,9 +1,49 @@
 import { ArrowRight } from "lucide-react";
+import Image from "next/image";
 import type { CSSProperties } from "react";
 import { CaseStudySectionHeading } from "@/components/case-study-section-heading";
+import { ExternalAction } from "@/components/editorial";
 
 import * as english from "@/content/case-studies/kanban";
 import { kanbanCopy, kanbanRussian } from "@/content/case-studies/kanban.ru";
+
+const video = "https://youtu.be/aviKU0_KtLk";
+const scenarios = [
+  { time: "0:00", seconds: 0, mode: "lost-move-response" },
+  { time: "0:17", seconds: 17, mode: "late-move-response" },
+  { time: "0:43", seconds: 43, mode: "disconnect-stream" },
+] as const;
+
+export function KanbanHero({ russian = false }: { russian?: boolean }) {
+  return (
+    <div className="kanban-demo-cover">
+      <div className="project-actions">
+        <ExternalAction href={video}>
+          {russian
+            ? "Демо с пояснениями · 1 мин (EN)"
+            : "Watch narrated demo · 1 min"}
+        </ExternalAction>
+        <ExternalAction href="https://kanban-board-psi-taupe.vercel.app/">
+          {russian ? "Открыть приложение" : "Open live app"}
+        </ExternalAction>
+        <ExternalAction href="https://github.com/Dmitrii-Lobanov/kanban-board">
+          {russian ? "Исходный код" : "View source"}
+        </ExternalAction>
+      </div>
+      <Image
+        src="/images/kanban/two-tabs.webp"
+        width={1752}
+        height={897}
+        sizes="(max-width: 900px) 100vw, 55vw"
+        alt={
+          russian
+            ? "Одна карточка в двух вкладках: вкладка A ещё показывает Todo, а вкладка B уже показывает Done."
+            : "The same card in two tabs: tab A still shows Todo while tab B already shows Done."
+        }
+      />
+    </div>
+  );
+}
 
 export function KanbanCaseStudy({ russian = false }: { russian?: boolean }) {
   const { decisions, delivery, guarantees } = russian ? kanbanRussian : english;
@@ -68,6 +108,17 @@ export function KanbanCaseStudy({ russian = false }: { russian?: boolean }) {
               </header>
               <h3>{decision.title}</h3>
               <p>{decision.copy}</p>
+              <p className="kanban-decision-reason">{decision.decision}</p>
+              <div className="project-actions">
+                <ExternalAction href={`${video}?t=${scenarios[index].seconds}`}>
+                  {russian ? "Смотреть" : "Watch"} · {scenarios[index].time}
+                </ExternalAction>
+                <ExternalAction
+                  href={`https://kanban-board-psi-taupe.vercel.app/?demo=${scenarios[index].mode}`}
+                >
+                  {russian ? "Повторить сценарий" : "Try this scenario"}
+                </ExternalAction>
+              </div>
               <footer>
                 <i /> {decision.result}
               </footer>
@@ -81,8 +132,8 @@ export function KanbanCaseStudy({ russian = false }: { russian?: boolean }) {
           <p className="eyebrow">{copy.production}</p>
           <h2>{copy.productionTitle}</h2>
           <p>{copy.repo}</p>
-          <p>{copy.scenario}</p>
-          <p>{copy.tests}</p>
+          <p className="kanban-support-copy">{copy.scenario}</p>
+          <p className="kanban-support-copy">{copy.tests}</p>
         </div>
         <div
           className="kanban-production-visual"

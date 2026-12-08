@@ -1,6 +1,6 @@
 import type { ComponentType } from "react";
 import { CpaCaseStudy } from "@/components/cpa-case-study";
-import { KanbanCaseStudy } from "@/components/kanban-case-study";
+import { KanbanCaseStudy, KanbanHero } from "@/components/kanban-case-study";
 import { PolarisCaseStudy } from "@/components/polaris-case-study";
 import { ProjectInstrument } from "@/components/project-instrument";
 import { WikiCaseStudy } from "@/components/wiki-case-study";
@@ -81,7 +81,7 @@ export const projectPresentations: Record<ProjectSlug, ProjectPresentation> = {
   },
   "reliable-kanban": {
     CaseStudy: KanbanCaseStudy,
-    HeroVisual: InstrumentHero,
+    HeroVisual: KanbanHero,
     OutcomeDetail: KanbanOutcome,
     factLabel: "Scale",
     heroClassName: "kanban-detail-hero",

@@ -8,49 +8,49 @@ export const kanbanRussian = {
   guarantees: [
     {
       number: "01",
-      title: "Мгновенный отклик",
-      copy: "Карточка перемещается до ответа сервера.",
+      title: "Показать движение",
+      copy: "Оптимистичное перемещение даёт мгновенный отклик.",
     },
     {
       number: "02",
-      title: "Изоляция изменения",
-      copy: "Ожидание ответа отмечается у конкретной задачи. Остальные задачи остаются доступны.",
+      title: "Сохранить запрос",
+      copy: "При неизвестном результате повтор использует исходный запрос.",
     },
     {
       number: "03",
-      title: "Проверка версии",
-      copy: "API отклоняет запись, если версия задачи у клиента устарела.",
+      title: "Сравнить ревизии",
+      copy: "Старый ответ не заменяет новое подтверждённое положение.",
     },
     {
       number: "04",
-      title: "Подтверждение или откат",
-      copy: "Сервер подтверждает изменение, а при сбое клиент восстанавливает прежнее состояние задачи.",
+      title: "Обновить доску",
+      copy: "Новая ревизия доски запускает загрузку свежего снимка.",
     },
   ],
   decisions: [
     {
-      signal: "Взаимодействие",
-      title: "Оптимистичное обновление с откатом",
-      copy: "Перед перемещением клиент сохраняет данные, необходимые для отката. Ошибка видна рядом с самой задачей.",
-      result: "Мгновенный отклик · восстановление при сбое",
+      signal: "Потерянный ответ",
+      title: "Ответ потерялся. Перемещение могло сохраниться.",
+      copy: "Во вкладке B перемещение уже видно, а вкладка A не получает подтверждения. После одной неудачной автоматической попытки она предлагает «Retry move». Клиент знает, какой запрос отправил, но ещё не знает его результат.",
+      decision:
+        "Я сохраняю исходный ID операции, данные запроса и ожидаемую ревизию перемещения. Немедленный откат с сообщением об ошибке мог бы скрыть уже сохранённое действие. API записывает результат вместе с перемещением: повторный запрос возвращает прежний успех, не перемещая карточку снова. Затем клиент обновляет доску.",
+      result: "То же действие · тот же ID операции",
     },
     {
-      signal: "Конкурентные изменения",
-      title: "Устаревшие записи отклоняются",
-      copy: "Версии задач позволяют явно обнаружить конфликт. Старая сессия не может незаметно перезаписать более свежие данные.",
-      result: "Новые изменения защищены от перезаписи",
+      signal: "Запоздавший ответ",
+      title: "Старый ответ не отменяет новое перемещение.",
+      copy: "Вкладка A перемещает карточку в In Progress. Вкладка B видит её там и переносит в Done. Новый снимок доски приходит во вкладку A раньше ответа на первый запрос. Пока ответ задержан, интерфейс ещё может показывать оптимистичное перемещение.",
+      decision:
+        "В функции обновления состояния я сравниваю ревизию из ответа с текущей подтверждённой ревизией задачи. Старая или равная ревизия не заменяет новое положение. Когда ожидание ответа заканчивается, карточка оказывается в Done. Для этого API должен выдавать упорядоченные ревизии перемещений.",
+      result: "Сравнение ревизий · новое положение сохранено",
     },
     {
-      signal: "Границы слоёв",
-      title: "Хранение данных скрыто за API",
-      copy: "Записи и перечисления из базы преобразуются в стабильные контракты API. Названия колонок нужны интерфейсу, а поведение определяется постоянными ключами.",
-      result: "Интерфейс и хранилище развиваются независимо",
-    },
-    {
-      signal: "Доступ",
-      title: "Права проверяются при работе с данными",
-      copy: "Clerk определяет пользователя сессии, а сервис проверяет его участие в рабочем пространстве перед чтением или изменением данных.",
-      result: "Доступ к доскам ограничен правами пользователя",
+      signal: "Переподключение",
+      title: "Восстановить доску одним снимком.",
+      copy: "Пока обновления приостановлены, вкладка A показывает Todo, хотя во вкладке B карточку уже перенесли в Done. У вкладки A нет своего запроса для повтора — только устаревший снимок доски.",
+      decision:
+        "При переподключении сервер сообщает текущую ревизию доски через SSE. Я сравниваю её с ревизией в кэше и запрашиваю свежий снимок, только если клиент отстал. Для небольшой доски это проще, чем воспроизводить события и восстанавливать позицию в потоке. Цена решения — загрузка всей доски, даже если изменилась одна карточка.",
+      result: "Новая ревизия доски · свежий снимок",
     },
   ],
   delivery: [
@@ -67,12 +67,12 @@ export const kanbanRussianProject = {
   label: "Независимый продукт · Надёжность асинхронных операций",
   status: "Доступен",
   summary:
-    "Канбан-система с мгновенным откликом при перетаскивании карточек. Состояние задач защищено при сбоях запросов, работе в нескольких сессиях и устаревших данных у клиента.",
+    "Совместная доска на React: перемещения согласуются между вкладками, даже если ответ потерялся, пришёл позже или обновления были пропущены.",
   role: "Продуктовый инженер",
   period: "2026",
   scale: "Веб-приложение · API · база данных",
   outcome:
-    "Карточки перемещаются сразу. При сбое изменения откатываются, а записи на основе устаревших данных отклоняются.",
+    "Потерянный ответ можно восстановить повтором. Запоздавший ответ не отменяет новое положение. После переподключения доска обновляется.",
 };
 
 export const kanbanCopy = {
@@ -81,24 +81,23 @@ export const kanbanCopy = {
     title: "Moving a card is easy.",
     subtitle: " Keeping the move trustworthy is the work.",
     intro:
-      "A board can change instantly in the browser while the request is still travelling. During that gap, the API can fail, another session can edit the same task, or access can change. The product needed to feel immediate without presenting hopeful UI as durable truth.",
+      "Two people move the same card. A reply disappears, an older success arrives last, or a tab misses a live update. I designed the frontend to separate the outcome of a request from the latest position of the card.",
     lifecycle: "Task update lifecycle",
     loop: "Task update / reliability loop",
     observing: " System observing",
     intent: "Client intent",
     durable: "Durable task state",
     decisions: "02 / Reliability decisions",
-    decisionTitle: "Four boundaries make the board feel simple.",
+    decisionTitle: "Three failures. Three frontend decisions.",
     decisionDescription:
-      "Reliability is expressed through product behavior: what updates immediately, what waits for authority, and what happens when the two disagree.",
+      "Each scenario shows what the user sees, what the client knows, and what evidence it needs next. Watch the exact moment or reproduce it in two signed-in tabs on the same board.",
     production: "03 / Production shape",
-    productionTitle:
-      "A deployed independent product, with inspectable recovery.",
-    repo: "The repository keeps web, API, contracts, persistence, tests, and delivery visible as parts of the same product. That makes the reliability claims inspectable rather than decorative.",
+    productionTitle: "Server truth can change. Your draft stays.",
+    repo: "I keep unsaved edits separate from confirmed task data, keyed by task ID. A remote move does not erase the open draft. After a remote deletion, the draft remains available to copy, create a new card, or discard.",
     scenario:
-      "Consider two sessions editing the same task. The first move is accepted; the second submits an older version. The API rejects the stale write, the UI explains the conflict, and newer state is protected. A failed request restores the affected task’s snapshot while other tasks remain available.",
+      "Drafts and unresolved move requests live in memory for the mounted board session; they do not survive a page reload. API receipts currently have no expiry policy. A bounded retry window is still an open design decision.",
     tests:
-      "Unit, component, API, and database tests cover the mutation, permission, and persistence boundaries. The live app and source below make the implementation available for review.",
+      "The repository includes synchronization tests and instructions for deliberately hiding replies or pausing the stream. The demo shows controlled failures, not production incidents.",
     layers: "Production system layers from web to delivery",
     commit: "Commit",
     verified: "Verified",
@@ -109,23 +108,23 @@ export const kanbanCopy = {
     title: "Карточка перемещается сразу.",
     subtitle: " Важно корректно сохранить изменение.",
     intro:
-      "Доска может обновиться сразу, пока запрос ещё в пути. За это время API может вернуть ошибку, другая сессия — изменить задачу, а права доступа — поменяться. Интерфейс должен быстро реагировать и показывать, когда изменение ещё не подтверждено.",
+      "Два человека перемещают одну карточку. Ответ теряется, старое подтверждение приходит последним или вкладка пропускает обновление. Я разделяю два вопроса: что произошло с запросом и где карточка должна находиться сейчас.",
     lifecycle: "Жизненный цикл обновления задачи",
     loop: "Путь обновления задачи",
     observing: " Ожидание ответа",
     intent: "Действие",
     durable: "Запись на сервере",
     decisions: "02 / Решения для надёжности",
-    decisionTitle: "Четыре решения для надёжной работы доски",
+    decisionTitle: "Три сбоя. Три решения на клиенте.",
     decisionDescription:
-      "Одни изменения видны сразу, другие ждут ответа сервера. Если ответ расходится с тем, что показал интерфейс, у доски есть понятный сценарий восстановления.",
+      "В каждом сценарии — что видит пользователь, что знает клиент и какие данные нужны дальше. Можно открыть нужный момент видео или повторить сценарий в двух вкладках одной доски после входа в аккаунт.",
     production: "03 / Как устроен продукт",
-    productionTitle: "Как проверить откат в приложении",
-    repo: "В одном репозитории собраны клиент, API, контракты, хранилище, тесты и развёртывание. По коду можно проследить, как работают проверки и восстановление.",
+    productionTitle: "Доска меняется. Черновик остаётся.",
+    repo: "Я храню несохранённые правки отдельно от подтверждённых данных, по ID задачи. Перемещение в другой вкладке не стирает открытый черновик. После удаления в другой вкладке его можно скопировать, превратить в новую карточку или отбросить.",
     scenario:
-      "Представим, что одну задачу изменяют в двух сессиях. Первое перемещение сохраняется, а второе приходит с устаревшей версией. API отклоняет запись, интерфейс объясняет конфликт, и новое состояние остаётся в базе. При сбое запроса клиент восстанавливает прежнее состояние этой задачи. Остальные задачи остаются доступны.",
+      "Черновики и запросы с неизвестным результатом хранятся в памяти, пока доска открыта, и теряются при перезагрузке страницы. У записей о выполненных операциях в API пока нет срока хранения; ограниченное окно повтора ещё предстоит определить.",
     tests:
-      "Модульные и компонентные тесты, а также тесты API и базы проверяют изменения, права доступа и сохранение данных. Ниже можно открыть приложение и посмотреть исходный код.",
+      "В репозитории есть тесты синхронизации и инструкции, как скрыть ответы или приостановить поток событий. В демо сбои вызваны специально; это не рассказ о производственных инцидентах.",
     layers: "Слои системы от клиента до развёртывания",
     commit: "Коммит",
     verified: "Проверка",
