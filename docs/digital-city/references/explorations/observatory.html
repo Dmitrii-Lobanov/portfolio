@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>03 · Edge Case Inc. · Digital City</title>
+<style>
+*{box-sizing:border-box}
+body{margin:0;background:#041931;color:#fff;font:18px/1.5 Arial,sans-serif}
+article{position:relative;isolation:isolate;display:grid;grid-template-columns:minmax(0,1fr);align-content:center;min-height:max(100svh,57.6vw);padding:5vw}
+img{position:absolute;right:0;top:50%;transform:translateY(-50%);width:92%;z-index:-1;mask-image:linear-gradient(90deg,transparent 26%,#0002 32%,#000 41%)}
+section{width:36vw}
+small{display:block;color:#ffab69;font:600 clamp(13px,1.1vw,18px)/1.5 monospace}
+h1{font-size:4.15vw;line-height:1.04;letter-spacing:-.05em;margin:24px 0;text-wrap:balance}
+:lang(ru) h1{font-size:4vw}
+p{text-wrap:balance;font-size:clamp(17px,1.38vw,24px);color:#e0eaf7;margin:0 0 32px}
+a{text-decoration:none;display:inline-flex;align-items:center;gap:18px;min-height:50px;background:linear-gradient(#ff954f,#ff671e);color:#121e2c;padding:10px 20px;border-radius:12px;box-shadow:inset 0 1px #ffc99b,0 3px #ab3b09;font-weight:bold;font-size:16px}
+a:focus-visible{outline:3px solid #71eeff;outline-offset:5px}
+@media(max-width:900px),(max-aspect-ratio:6/5){
+article{min-height:0;padding:40px 6% 0}
+section{width:100%}
+h1,:lang(ru) h1{font-size:min(9vw,54px)}
+img{position:static;transform:none;width:100vw;margin:24px -6vw 0;mask-image:linear-gradient(transparent,#000 15%,#000 85%,transparent)}
+}
+</style>
+
+
+<main>
+<article lang="en">
+<section>
+<small>03 / Edge Case Inc.</small>
+<h1>When the system breaks character</h1>
+<p>Production incidents become visual stories: symptoms escape the interface, travel through the system, and reveal the real cause.</p>
+<a href="https://portfolio-ten-wine-92.vercel.app/en/thinking/edge-case-inc">Follow the investigations<span aria-hidden="true">→</span></a>
+</section>
+<img src="observatory.png" alt="">
+</article>
+<article lang="ru">
+<section>
+<small>03 / Edge Case Inc.</small>
+<h1>Когда система ведёт себя неожиданно</h1>
+<p>В визуальных разборах инцидентов я прослеживаю путь от симптома в интерфейсе до причины сбоя в системе.</p>
+<a href="https://portfolio-ten-wine-92.vercel.app/ru/thinking/edge-case-inc">Читать расследования<span aria-hidden="true">→</span></a>
+</section>
+<img src="observatory.png" alt="">
+</article>
+</main></html>

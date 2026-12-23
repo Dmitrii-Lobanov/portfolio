@@ -3,7 +3,7 @@
 Each numbered phase can span several chats. Complete one task, record evidence, then update [progress](progress.md). Check off phases after verification and any required design review. No intermediate production releases.
 
 - [x] **0 · Preparation** — Isolated branch, preserved reference, inventory, skill, handoff and plan.
-- [ ] **1 · Art direction** — Follow [the design checklist](milestones/01-art-direction.md). Review desktop, mobile, district and supporting page compositions before building.
+- [ ] **1 · Art direction** — Follow [the design checklist](milestones/01-art-direction.md). 1.1–1.3 complete. Run Phase 2 now. Return to 1.4 supporting views and 1.5 review before Phase 3.
 - [ ] **2 · Feasibility** — Capture baseline screenshots and performance. Prototype one waterfront tower, water, lighting, fog, camera and accessible landmark. Compare with reference and [targets](performance-budget.md) on desktop and mobile. Document renderer, asset provenance, fallback, costs and fidelity gaps. Review before scaling up.
 - [ ] **3 · City** — Build Tinkoff, Reliable Kanban and Edge Case Inc. separately. Connect islands with terrain, bridges and illuminated paths. Add library or studio only if selected. Verify silhouettes and label clearance at all planned camera stops.
 - [ ] **4 · Homepage** — Integrate header, introduction, approved portrait treatment, project links, metrics and loading states. Compare desktop and mobile in English and Russian. Verify useful HTML without 3D.

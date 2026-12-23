@@ -5,3 +5,5 @@
 - D03 — One focused task per session by default. Keep approved references distinct from explorations. Interactive depth must be demonstrated by a working prototype.
 
 Open proposals include renderer, asset pipeline, optional drag controls, additional districts and portrait placement. Record future decisions with rationale and evidence here.
+
+- D04 — After the three district studies, test the waterfront in Next.js before investing in supporting page designs. Resume 1.4 and 1.5 after feasibility testing. The single-release policy remains in effect.
