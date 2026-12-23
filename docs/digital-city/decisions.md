@@ -1,0 +1,7 @@
+# Decision log
+
+- D01 — The user selected Digital City, the third generated concept. Preserve `references/approved/digital-city.png` unchanged. SHA-256 `e08ba8b50e7bfdf6438b3d960c30e7d576a19bdfa2f3118bdf76c88d7a8ad2ee`.
+- D02 — Use exactly `digital-city-redesign`. Start at the current localization tip `4db2708` to preserve bilingual work. Keep development isolated for one final release. Review all changes relative to the intended production base before merging.
+- D03 — One focused task per session by default. Keep approved references distinct from explorations. Interactive depth must be demonstrated by a working prototype.
+
+Open proposals include renderer, asset pipeline, optional drag controls, additional districts and portrait placement. Record future decisions with rationale and evidence here.

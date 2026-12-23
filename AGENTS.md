@@ -19,3 +19,11 @@ For the Engineered Objects redesign, also read
 over the baseline where explicitly documented in `docs/redesign/design-brief.md`.
 Do not apply this direction to unrelated maintenance or change portfolio copy
 solely because a concept image uses illustrative text.
+
+## Digital City
+
+For Digital City work, including requests to continue the redesign on
+`digital-city-redesign`, start with `skills/digital-city/SKILL.md`.
+Use the baseline portfolio skill for visual and editorial work. The scoped
+Digital City brief supersedes conflicting visual defaults for this redesign.
+The Engineered Objects branch, workflow and references do not apply here.

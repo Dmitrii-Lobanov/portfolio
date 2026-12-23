@@ -1,0 +1,4 @@
+interface:
+  display_name: "Digital City"
+  short_description: "Resume the interactive waterfront portfolio redesign"
+  default_prompt: "Use $digital-city to resume the next documented portfolio milestone."
