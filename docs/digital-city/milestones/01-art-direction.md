@@ -15,3 +15,9 @@ Reviewed the settled /en and /ru homepages in the local development preview at 1
 ### 1.2 evidence
 
 [Mobile spec](../mobile-spec.md) and [paired study](../references/explorations/mobile.html). Checked bilingual reading order, link targets, focus and narrow widths. Corrected and retested missing artwork. Proposal pending review in 1.5.
+
+### 1.3 District studies
+
+- [x] [1.3a Tinkoff](01-tinkoff.md) — Bilingual approach study verified at desktop and narrow widths. Motion proposed. Review pending.
+- [ ] 1.3b Reliable Kanban — Campus approach, active state and project link.
+- [ ] 1.3c Edge Case Inc. — Observatory approach, active state and investigation series link.
