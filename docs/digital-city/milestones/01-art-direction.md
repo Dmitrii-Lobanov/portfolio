@@ -19,5 +19,5 @@ Reviewed the settled /en and /ru homepages in the local development preview at 1
 ### 1.3 District studies
 
 - [x] [1.3a Tinkoff](01-tinkoff.md) — Bilingual approach study verified at desktop and narrow widths. Motion proposed. Review pending.
-- [ ] 1.3b Reliable Kanban — Campus approach, active state and project link.
+- [x] [1.3b Reliable Kanban](01-kanban.md) — Campus approach, active state and project link.
 - [ ] 1.3c Edge Case Inc. — Observatory approach, active state and investigation series link.
