@@ -1,10 +1,8 @@
 # Current handoff
 
-Branch `digital-city-redesign` from `4db2708`. Phase 1.3 complete. No runtime changes, dependencies, release or production benchmarks.
+Branch `digital-city-redesign`. [Phase 2 working prototype](milestones/02-waterfront.md) implemented and tested locally. Review pending. No push or deployment.
 
-**Next task** — [Phase 2 · Working prototype](implementation-plan.md). Capture the current baseline, then build the first isolated Next.js waterfront scene with real tower geometry, water, lighting, camera movement and a keyboard-accessible Tinkoff link. Use the [tower study](milestones/01-tinkoff.md), [architecture](architecture.md) and [targets](performance-budget.md). Document the preview URL and checks. No more concept generation before this coding step.
-
-Return to 1.4 and 1.5 after the prototype. Rendering stack and visual approval remain open.
+**Next task** — Review the waterfront against the Tinkoff reference with the user before scaling the scene. Record any requested refinements. Resume [1.4 supporting views](milestones/01-art-direction.md) and 1.5 review before Phase 3. Keep the existing homepage intact until integration.
 
 ## Journal
 
@@ -14,3 +12,4 @@ Return to 1.4 and 1.5 after the prototype. Rendering stack and visual approval r
 - Phase 1.3a — Tinkoff approach artwork, static bilingual preview and interaction notes complete. Review pending in 1.5.
 - Phase 1.3b — Reliable Kanban campus artwork, bilingual static preview and interaction notes complete. Review pending in 1.5.
 - Phase 1.3c — Observatory artwork and bilingual static preview checked. All three studies ready for later review.
+- Phase 2 — Added /digital-city with localized routes, real geometry, reflective water, orbit control, case link and SVG fallback. See the prototype report for measurements and limitations.

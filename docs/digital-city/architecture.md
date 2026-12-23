@@ -1,4 +1,8 @@
-# Inventory at 4db2708
+# Current prototype
+
+See [waterfront report](milestones/02-waterfront.md). The localized page reuses src/app/digital-city/page.tsx. The client boundary in src/components/digital-city/waterfront.tsx loads scene.ts for rendering and input, with geometry and textures in district.ts. The pre-prototype inventory below records the starting point.
+
+## Inventory at 4db2708
 
 - Next.js 16.2.4 App Router, React 19.2.4, Framer Motion 12, Biome. No Three.js, React Three Fiber or GSAP dependency. Rendering stack remains open.
 - Start at `src/components/home/home.tsx` and `src/content/home.ts`. Preserve the existing hero, impact, project, thinking and contact content. The portrait in `src/components/hero-portrait.tsx` uses `public/my-photo-no-bg-amazed.png`.

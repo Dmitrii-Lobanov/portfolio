@@ -7,3 +7,5 @@
 Open proposals include renderer, asset pipeline, optional drag controls, additional districts and portrait placement. Record future decisions with rationale and evidence here.
 
 - D04 — After the three district studies, test the waterfront in Next.js before investing in supporting page designs. Resume 1.4 and 1.5 after feasibility testing. The single-release policy remains in effect.
+
+- D05 — Use Three.js directly on the prototype route for explicit on-demand rendering and resource disposal. Keep React responsible for navigation and accessible controls. Reassess after device testing.

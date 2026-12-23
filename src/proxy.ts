@@ -43,6 +43,7 @@ export function proxy(request: NextRequest) {
     pagePath === "/thinking/edge-case-inc" ||
     pagePath === "/thinking/edge-case-inc/websocket-duplicate-events" ||
     pagePath === "/about" ||
+    pagePath === "/digital-city" ||
     pagePath === "/contact" ||
     pagePath === "/work" ||
     pagePath === "/work/cpa-platform" ||

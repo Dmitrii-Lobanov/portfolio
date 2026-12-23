@@ -1,0 +1,26 @@
+# Phase 2 · Waterfront feasibility review
+
+Run `npm run dev` and open [/en/digital-city](http://localhost:3000/en/digital-city) or [/ru/digital-city](http://localhost:3000/ru/digital-city) on the port Next prints. The unprefixed /digital-city also works. This isolated, noindex route retains the existing header. The home route remains unchanged.
+
+Drag horizontally across the scene, or use the camera slider with touch or arrow keys. The projected tower label and the text action open the localized CPA case directly. The slider follows dragging. Reduced motion removes easing. With JavaScript off, unavailable WebGL2 or lost context, a separate SVG illustration and the HTML case link remain.
+
+## Implementation and limits
+
+Three.js 0.188 loads on demand. All geometry, seeded façade textures, skyline, lights, bridge and fallback SVG are authored in the repository. No third-party model or generated study PNG is loaded. The sky and mountains are a flat procedural backdrop. The harbor uses Three's Reflector with a 512-square render target and custom ripple distortion. Reflections follow camera changes. The surface does not animate at rest. Rendering stops at rest or offscreen. The main buffer is capped at 1.5 million pixels and 1.5 times CSS resolution.
+
+Compare [desktop](../references/phase-2/final1280.png) and [mobile](../references/phase-2/final390.png) with the [tower reference](../references/explorations/tinkoff.png). The bridge bend and stepped crown read clearly. The circular island, repeated windows, plain roofs, trees and mountain silhouettes are more stylized than the reference. Review materials, water highlights and shore detail before reusing this treatment. This is one district with a bounded orbit, not the city tour.
+
+## Production build observations
+
+Local headless Chrome on macOS, unthrottled localhost, fresh browser context for each of three loads per viewport. LCP is in milliseconds. Resource transfer sums browser resource entries in KiB, excluding the HTML document. Baseline is the existing homepage, so the difference is not a bundle-size attribution.
+
+| View | LCP samples | Resource KiB | CLS |
+| --- | --- | --- | --- |
+| [Home 1280 × 800](../references/phase-2/base1280.png) | missing, 68, 88 | 280 | 0 |
+| Prototype 1280 × 800 | 148, 76, 104 | 370 | 0 |
+| [Home 390 × 844](../references/phase-2/base390.png) | 208, 88, 64 | 275 | 0 |
+| Prototype 390 × 844 | 152, 248, 60 | 364 | 0 |
+
+One baseline run reported no LCP within the sample window. LCP does not measure WebGL readiness. A 1.5-second slider sweep recorded about 60 animation callbacks/sec at 1280, 390 and 320 CSS pixels. This is not a GPU presentation or physical phone benchmark. Before scaling, measure frame times, memory across repeated visits, scene readiness and input latency on target devices. Keep the current pixel caps and a provisional 400 KiB local resource budget for this route until then.
+
+Verified production build, TypeScript, focused Biome checks, keyboard input, pointer drag, emulated touch, reduced-motion layout, no horizontal overflow, context loss, navigation in both languages and a no-JavaScript case link. The shared stylesheet check passed with 162 warnings. Field performance and visual approval remain open.
