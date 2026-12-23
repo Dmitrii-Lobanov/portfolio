@@ -34,13 +34,20 @@ function water() {
  }
  void main(){
  vec2 uv=projected.xy/projected.w;
- vec2 p=world.xz*vec2(1.7,19.);
- float wave=noise(p)*.65+noise(p*2.7)*.35-.5;
- float nearWater=1.-smoothstep(20.,75.,distance(cameraPosition,world));
- uv+=vec2(.036*wave,.24*wave)*nearWater;
- vec3 reflection=texture2D(tDiffuse,uv).rgb;
- vec3 base=mix(vec3(.016,.043,.088),vec3(.003,.019,.049),nearWater);
- gl_FragColor=vec4(base*(1.+wave*.7)+reflection*(.31+wave*.48),1.);
+ // Orient the wavelets across the line of sight as the camera turns.
+ vec2 axis=normalize(cameraPosition.xz);
+ vec2 p=vec2(dot(world.xz,vec2(axis.y,-axis.x)),dot(world.xz,axis));
+ float wave=noise(p*vec2(.8,8.))*.65+noise(p*vec2(2.4,21.))*.35-.5;
+ float nearWater=1.-smoothstep(32.,115.,distance(cameraPosition,world));
+ uv+=vec2(.019,.15)*wave*nearWater;
+ // Vertical scatter softens reflected windows into broken light trails.
+ vec3 reflection=vec3(0.);
+ for(int i=-2;i<=2;i++){
+ reflection+=texture2D(tDiffuse,uv+vec2(0.,float(i)*.005)).rgb*.2;
+ }
+ vec3 base=mix(vec3(.009,.028,.058),vec3(.001,.009,.025),nearWater);
+ vec3 light=reflection*vec3(.81,.59,.38);
+ gl_FragColor=vec4(base*(1.+wave*.35)+light*(.8+wave*.54),1.);
  #include <colorspace_fragment>
  }`,
     },
@@ -74,7 +81,7 @@ export function mount(
     const radius = 36 / Math.min(1, camera.aspect);
     camera.position.set(
       Math.sin(radians) * radius,
-      8,
+      6.65,
       Math.cos(radians) * radius,
     );
     camera.lookAt(0, 5.35, 0);

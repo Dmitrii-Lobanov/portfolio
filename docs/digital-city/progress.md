@@ -2,7 +2,7 @@
 
 Branch `digital-city-redesign`. [Phase 2 working prototype](milestones/02-waterfront.md) implemented and tested locally. Review pending. No push or deployment.
 
-**Next task** — Review the waterfront against the Tinkoff reference with the user before scaling the scene. Record any requested refinements. Resume [1.4 supporting views](milestones/01-art-direction.md) and 1.5 review before Phase 3. Keep the existing homepage intact until integration.
+**Next task** — Review the [refined waterfront](references/phase-2/refined1280.png) against the [Tinkoff reference](references/explorations/tinkoff.png) before scaling the scene. Resume [1.4 supporting views](milestones/01-art-direction.md) and 1.5 review before Phase 3. Keep the existing homepage intact until integration.
 
 ## Journal
 
@@ -13,3 +13,4 @@ Branch `digital-city-redesign`. [Phase 2 working prototype](milestones/02-waterf
 - Phase 1.3b — Reliable Kanban campus artwork, bilingual static preview and interaction notes complete. Review pending in 1.5.
 - Phase 1.3c — Observatory artwork and bilingual static preview checked. All three studies ready for later review.
 - Phase 2 — Added /digital-city with localized routes, real geometry, reflective water, orbit control, case link and SVG fallback. See the prototype report for measurements and limitations.
+- Phase 2 refinement — Updated glass, lighting, atmosphere, reflections and quay geometry. Desktop and mobile production evidence saved in the [report](milestones/02-waterfront.md). Visual review and physical device checks remain open.

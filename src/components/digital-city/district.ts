@@ -1,4 +1,7 @@
 import * as T from "three";
+import { twilight } from "./atmosphere";
+import { curtainWall } from "./glass";
+import { shoreline } from "./shoreline";
 
 // Keep the skyline stable across reloads, viewport sizes and camera poses.
 export function district(scene: T.Scene) {
@@ -7,51 +10,22 @@ export function district(scene: T.Scene) {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
     return seed / 4294967296;
   }
-  const sky = document.createElement("canvas");
-  sky.width = 2048;
-  sky.height = 1024;
-  const ctx = sky.getContext("2d");
-  if (!ctx) throw new Error("Missing texture context");
-  const gradient = ctx.createLinearGradient(0, 0, 0, 550);
-  for (const [p, c] of [
-    [0, "#03172f"],
-    [0.45, "#203b60"],
-    [0.64, "#97637a"],
-    [0.69, "#f69a7f"],
-    [1, "#122a47"],
-  ] as const)
-    gradient.addColorStop(p, c);
-  ctx.fillStyle = gradient;
-  ctx.fillRect(0, 0, 2048, 1024);
-  for (let i = 0; i < 4; i++) {
-    ctx.fillStyle = ["#344369", "#263b5b", "#1a304f", "#112744"][i];
-    for (let x = 0; x < 2048; x++) {
-      const y =
-        370 +
-        i * 26 +
-        Math.sin(x * 0.008 + i) * 22 +
-        Math.sin(x * 0.027 + i * 4) * 6 +
-        random() * 5;
-      ctx.fillRect(x, y, 1, 550);
-    }
-  }
-  for (let i = 0; i < 2100; i++) {
-    ctx.fillStyle = random() > 0.4 ? "#ffbb77" : "#7392aa";
-    ctx.globalAlpha = random() * 0.68;
-    ctx.fillRect(random() * 2048, 384 + random() * 12, random() * 4, 1.4);
-  }
-  const backdrop = new T.CanvasTexture(sky);
-  backdrop.colorSpace = T.SRGBColorSpace;
+  const backdrop = twilight(random);
   scene.background = backdrop;
   scene.fog = new T.FogExp2(0x46618a, 0.0105);
-  scene.add(new T.HemisphereLight(0xffe6d3, 0x354366, 1.4));
-  const sun = new T.DirectionalLight(0xffb477, 2.1);
-  sun.position.set(6, 5, -4);
+  scene.add(new T.HemisphereLight(0xb6d6ff, 0x253448, 1.35));
+  const sun = new T.DirectionalLight(0xffbb87, 2.9);
+  sun.position.set(-6, 5, -4);
   scene.add(sun);
+  const lobby = new T.PointLight(0xff9a3e, 14, 7);
+  lobby.position.set(0.4, 1.8, 5.1);
+  const quay = new T.PointLight(0xffb673, 9, 6);
+  quay.position.set(5, 1.2, 5.6);
+  scene.add(lobby, quay);
 
   const box = new T.BoxGeometry();
   const block = new T.Object3D();
-  const blocks = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 600);
+  const blocks = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 1000);
   const lamps = new T.InstancedMesh(box, new T.MeshBasicMaterial(), 600);
   blocks.count = 0;
   lamps.count = 0;
@@ -76,47 +50,6 @@ export function district(scene: T.Scene) {
     batch.setColorAt(batch.count++, new T.Color(color));
   }
   const textures: T.Texture[] = [backdrop];
-  function facade(rows: number, cols: number, bright = false) {
-    const sheet = document.createElement("canvas");
-    sheet.width = cols * 14;
-    sheet.height = rows * 18;
-    const g = sheet.getContext("2d");
-    if (!g) throw new Error("Missing texture context");
-    g.fillStyle = "#091728";
-    g.fillRect(0, 0, sheet.width, sheet.height);
-    for (let j = 0; j < rows; j++) {
-      const lit = random() * 0.56 + (bright ? 0.42 : 0.02);
-      for (let i = 0; i < cols; i++) {
-        const x = i * 14,
-          y = j * 18;
-        const on = random() < lit;
-        g.fillStyle = on
-          ? ["#f59b48", "#ffce87", "#fff1bf", "#be6d32"][
-              Math.floor(random() * 4)
-            ]
-          : j < rows * 0.32
-            ? "#355371"
-            : "#142b46";
-        g.fillRect(x + 1, y + 2, 11, 12);
-        g.fillStyle = on ? "#fff0b2" : "#46607a";
-        g.fillRect(x + 1, y + 2, 11, 2);
-        g.fillStyle = "#0a182998";
-        g.fillRect(x + 2, y + 10, random() * 9, 4);
-        g.fillStyle = i % 4 === 0 ? "#8593a0" : "#314359";
-        g.fillRect(x, y, 1, 18);
-      }
-    }
-    const map = new T.CanvasTexture(sheet);
-    map.colorSpace = T.SRGBColorSpace;
-    map.anisotropy = 4;
-    textures.push(map);
-    return new T.MeshLambertMaterial({
-      map,
-      emissiveMap: map,
-      emissive: 0xffffff,
-      emissiveIntensity: 0.52,
-    });
-  }
   const roof = new T.MeshLambertMaterial({ color: 0x263344 });
   function tower(
     x: number,
@@ -126,13 +59,53 @@ export function district(scene: T.Scene) {
     h: number,
     bright = false,
   ) {
-    const wall = facade(Math.ceil(h * 4), Math.ceil(w * 7), bright);
+    const { map, material: wall } = curtainWall(
+      Math.ceil(h * 5),
+      Math.ceil(w * 8),
+      bright,
+      random,
+    );
+    textures.push(map);
     const mesh = new T.Mesh(box, [wall, wall, roof, roof, wall, wall]);
     mesh.scale.set(w, h, w);
     mesh.position.set(x, y + h / 2, z);
     scene.add(mesh);
     part(x, y + h, z, w + 0.06, 0.09, w + 0.06, 0x495767);
-    part(x, y + h + 0.09, z, w * 0.64, 0.18, w * 0.66, 0x172636);
+    if (!bright) {
+      for (let j = 0; j < 3; j++)
+        part(
+          x + w * (j - 1) * 0.21,
+          y + h + 0.09,
+          z,
+          w * 0.175,
+          0.1 + random() * 0.18,
+          w * 0.36,
+          0x24374a,
+        );
+    }
+    // Narrow metal fins continue past the glass at the setback corners.
+    for (const sign of [-1, 1]) {
+      for (const n of [-0.49, -0.25, 0, 0.25, 0.49]) {
+        part(
+          x + n * w,
+          y + h / 2,
+          z + sign * w * 0.505,
+          0.018,
+          h,
+          0.026,
+          0xa1b4c7,
+        );
+        part(
+          x + sign * w * 0.505,
+          y + h / 2,
+          z + n * w,
+          0.026,
+          h,
+          0.018,
+          0xa1b4c7,
+        );
+      }
+    }
     for (const side of [-1, 1])
       part(
         x + side * w * 0.49,
@@ -146,12 +119,6 @@ export function district(scene: T.Scene) {
     if (bright || h > 5)
       part(x, y + h - 0.08, z, w + 0.04, 0.035, w + 0.04, 0xffbb69, true);
   }
-  const island = new T.Mesh(
-    new T.CylinderGeometry(9, 9.25, 0.65, 96),
-    new T.MeshLambertMaterial({ color: 0x25394b }),
-  );
-  island.position.y = 0.075;
-  scene.add(island);
   for (const [x, z, w, h] of [
     [-5, -3, 1.8, 5.9],
     [-3.1, -4, 1.5, 7.3],
@@ -176,13 +143,6 @@ export function district(scene: T.Scene) {
   part(0.5, 12.85, -0.6, 0.055, 1.5, 0.055, 0xffbd71, true);
   part(0.5, 13.63, -0.6, 0.095, 0.095, 0.095, 0xff6330, true);
 
-  const trees = new T.InstancedMesh(
-    new T.IcosahedronGeometry(1, 1),
-    new T.MeshLambertMaterial(),
-    135,
-  );
-  scene.add(trees);
-  trees.count = 0;
   // Add small halos around emissive surfaces without a full-frame bloom pass.
   const glints: number[] = [0.5, 13.63, -0.6];
   const halo = document.createElement("canvas");
@@ -196,28 +156,8 @@ export function district(scene: T.Scene) {
     glow.fillStyle = falloff;
     glow.fillRect(0, 0, 64, 64);
   }
-  for (let i = 0; i < 135; i++) {
-    const a = (i / 135) * Math.PI * 2,
-      x = Math.sin(a),
-      z = Math.cos(a),
-      r = 7.6 + random() * 0.78;
-    if (z > 0 && x > -0.23 && x < 0.2) continue;
-    const size = 0.14 + random() * 0.19;
-    block.position.set(x * r, 0.54 + size, z * r);
-    block.scale.set(size, size * 1.35, size);
-    block.updateMatrix();
-    trees.setMatrixAt(trees.count, block.matrix);
-    trees.setColorAt(
-      trees.count++,
-      new T.Color().setHSL(0.32, 0.33, 0.09 + random() * 0.1),
-    );
-    part(x * 9.06, 0.33, z * 9.06, 0.41, 0.035, 0.08, 0xffac56, true, a);
-    if (i % 3 === 0) {
-      glints.push(x * 8.7, 0.96, z * 8.7);
-      part(x * 8.7, 0.67, z * 8.7, 0.025, 0.55, 0.025, 0x263242);
-      part(x * 8.7, 0.96, z * 8.7, 0.08, 0.105, 0.08, 0xffd68c, true);
-    }
-  }
+  shoreline(scene, random, glints);
+  for (const x of [-0.85, -0.35, 0.15, 0.65, 1.15]) glints.push(x, 1.15, 4.4);
   const road = new T.CatmullRomCurve3(
     [
       [0, 0.5, 4],
@@ -233,7 +173,7 @@ export function district(scene: T.Scene) {
     const p = road.getPointAt(i / 150),
       t = road.getTangentAt(i / 150),
       angle = Math.atan2(t.x, t.z);
-    glints.push(p.x, p.y + 0.13, p.z);
+
     part(p.x, p.y, p.z, 1.4, 0.17, 0.24, 0x384051, false, angle);
     if (i % 14 === 0)
       part(p.x, p.y / 2, p.z, 0.47, p.y, 0.41, 0x495265, false, angle);
@@ -245,11 +185,24 @@ export function district(scene: T.Scene) {
         return p.add(new T.Vector3(t.z * offset, 0.13, -t.x * offset));
       }),
     );
+    // A translucent sheath keeps the bridge light continuous even at grazing angles.
     scene.add(
       new T.Mesh(
-        new T.TubeGeometry(path, 140, 0.043, 6),
+        new T.TubeGeometry(path, 140, 0.115, 6),
         new T.MeshBasicMaterial({
-          color: Math.abs(offset) > 0.5 ? 0xff6814 : 0xffcd6a,
+          color: 0xff5b0d,
+          transparent: true,
+          opacity: 0.18,
+          depthWrite: false,
+          blending: T.AdditiveBlending,
+        }),
+      ),
+    );
+    scene.add(
+      new T.Mesh(
+        new T.TubeGeometry(path, 140, 0.034, 6),
+        new T.MeshBasicMaterial({
+          color: Math.abs(offset) > 0.5 ? 0xff5210 : 0xffcb70,
         }),
       ),
     );
@@ -262,7 +215,7 @@ export function district(scene: T.Scene) {
     lights,
     new T.PointsMaterial({
       map: sprite,
-      size: 2.5,
+      size: 2.1,
       transparent: true,
       opacity: 0.45,
       blending: T.AdditiveBlending,

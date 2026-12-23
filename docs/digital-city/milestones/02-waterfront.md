@@ -24,3 +24,15 @@ Local headless Chrome on macOS, unthrottled localhost, fresh browser context for
 One baseline run reported no LCP within the sample window. LCP does not measure WebGL readiness. A 1.5-second slider sweep recorded about 60 animation callbacks/sec at 1280, 390 and 320 CSS pixels. This is not a GPU presentation or physical phone benchmark. Before scaling, measure frame times, memory across repeated visits, scene readiness and input latency on target devices. Keep the current pixel caps and a provisional 400 KiB local resource budget for this route until then.
 
 Verified production build, TypeScript, focused Biome checks, keyboard input, pointer drag, emulated touch, reduced-motion layout, no horizontal overflow, context loss, navigation in both languages and a no-JavaScript case link. The shared stylesheet check passed with 162 warnings. Field performance and visual approval remain open.
+
+## Phase 2 refinement · Tinkoff
+
+Compare the [previous opening](../references/phase-2/final1280.png), [refined desktop](../references/phase-2/refined1280.png), [refined phone](../references/phase-2/refined390.png) and [art direction](../references/explorations/tinkoff.png).
+
+- Glass uses a view-dependent sky approximation, directional highlights, grouped warm windows and metal fins. It does not reflect neighboring buildings. The waterfront and lobby have local lights.
+- A seeded sky texture layers clouds, mountain ridges, mist and far-shore lights. The background stays fixed during orbit. Lowering the viewpoint puts more of the towers against the sky.
+- The quay follows a variable radius with terraced edges, pavers, benches, clustered foliage and lanterns. Continuous translucent tubes soften bridge lights. The water samples its reflection at five vertical offsets for softer broken highlights.
+
+Tested a production build on localhost using the same Chrome harness. Three fresh contexts per size gave 371 KiB at 1280 × 800 and 366 KiB at 390 × 844, with zero observed layout shift. LCP samples were 104/80/56 ms and 76/64/64 ms respectively. These figures exclude GPU readiness. Verified the camera sweep, slider keyboard response, pointer drag, emulated touch, localized case navigation, context loss and no-JS link. Included a 320 × 844 reduced-motion run. No horizontal overflow. TypeScript, build and focused Biome checks passed. Shared styles still have 162 warnings.
+
+Review remains open. The repeated building shapes, angular foliage and simplified backdrop still differ from the cinematic study. Validate physical phone GPU cost before extending the scene to all districts.

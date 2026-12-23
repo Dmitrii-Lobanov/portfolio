@@ -69,7 +69,7 @@
   position: absolute;
   inset: 0;
   pointer-events: none;
-  background: linear-gradient(90deg, #05172b, #05172bc9 13%, transparent 38%);
+  background: linear-gradient(90deg, #05172b, #05172be0 13%, transparent 32%);
 }
 .city-stage label:not([hidden]) {
   display: flex;
