@@ -17,6 +17,7 @@ export function shoreline(
   scene: T.Object3D,
   random: () => number,
   glints: number[],
+  westExit = false,
 ) {
   const segments = 144;
   const step = (Math.PI * 2) / segments;
@@ -86,7 +87,7 @@ export function shoreline(
     place(blocks, curb, yaw, tangent.length(), 0.05, 0.1, 0xbca78f);
     if (i % 4 === 0)
       place(blocks, coast(a, -0.08, 0.14), yaw, 0.075, 0.36, 0.15, 0x354557);
-    if (i < 5 || i > segments - 6) {
+    if (i < 5 || i > segments - 6 || (westExit && Math.abs(i - 22) <= 4)) {
       // Continue the paving beneath the elevated approach without blocking the road.
       place(
         blocks,

@@ -13,6 +13,32 @@ export default async function DigitalCity() {
     (await headers()).get("x-portfolio-locale") === "ru" ? "ru" : "en";
   const intro = heroCopy[locale];
   const ru = locale === "ru";
+  const chapters = [
+    {
+      id: "tinkoff",
+      copy: homeSectionCopy.cpa[locale],
+      href: "work/cpa-platform",
+      next: "#kanban",
+      label: "Reliable Kanban",
+    },
+    {
+      id: "kanban",
+      copy: homeSectionCopy.kanban[locale],
+      href: "work/reliable-kanban",
+      next: "#observatory",
+      label: "Edge Case Inc.",
+    },
+    {
+      id: "observatory",
+      copy: {
+        ...homeSectionCopy.incident[locale],
+        kicker: "03 / Edge Case Inc.",
+      },
+      href: "thinking/edge-case-inc",
+      next: "#harbor",
+      label: ru ? "К началу" : "Overview",
+    },
+  ];
   return (
     <main className="digital-city">
       <Waterfront locale={locale} />
@@ -30,30 +56,26 @@ export default async function DigitalCity() {
           </a>
         </div>
       </section>
-      {(["cpa", "kanban"] as const).map((key) => {
-        const copy = homeSectionCopy[key][locale];
-        const first = key === "cpa";
-        return (
-          <section key={key} id={first ? "tinkoff" : "kanban"}>
-            <div>
-              <p>{copy.kicker}</p>
-              <h2>{copy.title.replace("300 000+", "300\u00a0000+")}</h2>
-              <p>{copy.description}</p>
-              <Link
-                prefetch={false}
-                className="button-tactile"
-                href={`/${locale}/work/${first ? "cpa-platform" : "reliable-kanban"}`}
-              >
-                {copy.action} <span aria-hidden="true">↗</span>
-              </Link>
-              <a className="city-next" href={first ? "#kanban" : "#harbor"}>
-                {first ? "Reliable Kanban" : ru ? "К началу" : "Overview"}{" "}
-                <span aria-hidden="true">{first ? "↓" : "↑"}</span>
-              </a>
-            </div>
-          </section>
-        );
-      })}
+      {chapters.map(({ id, copy, href, next, label }) => (
+        <section key={id} id={id}>
+          <div>
+            <p>{copy.kicker}</p>
+            <h2>{copy.title.replace("300 000+", "300\u00a0000+")}</h2>
+            <p>{copy.description}</p>
+            <Link
+              prefetch={false}
+              className="button-tactile"
+              href={`/${locale}/${href}`}
+            >
+              {copy.action} <span aria-hidden="true">↗</span>
+            </Link>
+            <a className="city-next" href={next}>
+              {label}{" "}
+              <span aria-hidden="true">{next === "#harbor" ? "↑" : "↓"}</span>
+            </a>
+          </div>
+        </section>
+      ))}
     </main>
   );
 }

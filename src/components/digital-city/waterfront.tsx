@@ -46,6 +46,7 @@ export function Waterfront({ locale }: { locale: HomeLocale }) {
           01 / {ru ? "Т-Банк" : "Tinkoff"}
         </a>
         <a href={`/${locale}/work/reliable-kanban`}>02 / Reliable Kanban</a>
+        <a href={`/${locale}/thinking/edge-case-inc`}>03 / Edge Case Inc.</a>
       </div>
     </div>
   );

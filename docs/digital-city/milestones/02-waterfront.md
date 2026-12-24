@@ -52,3 +52,9 @@ This supersedes the slider instructions above. Run the local preview and scroll 
 The camera and look target follow paired splines timed to the real section offsets. Native scrolling stays in control. The backdrop tracks the waterline vertically but is still a flat sky. The campus is an approach model. The observatory and remaining city are outside this review.
 
 Checked the local production build in Chrome at 1280 and 390 CSS pixels in English and 1024 and 320 in Russian, including 320 reduced motion. Inspected opening, approach, orbit, turn and arrival frames. Verified wheel reversal, keyboard anchor navigation, emulated touch return, context loss and no-JS case links. No horizontal overflow observed. TypeScript and scoped Biome passed. Screenshots sampled at reduced pixel density for layout inspection. No physical GPU or full-resolution performance conclusions. Await interactive review.
+
+## Observatory extension
+
+Start at /en/digital-city#kanban or /ru/digital-city#kanban and scroll down. A second spline begins at the original campus pose, rounds the west exit and follows the bridge to a rocky headland. Scroll opens two glass panels and lifts the telescope. Reverse to return to the same campus pose. Marker 03 and the text action open the localized investigation series. Overview returns to the harbor.
+
+Production build, focused Biome checks and TypeScript passed. Checked Chrome at 1280 and 390 in English and 1024 and 320 in Russian, including 320 reduced motion. Reviewed approach and return frames, corrected overlapping mobile labels, checked keyboard activation from Kanban, emulated touch, context loss, no-JS links and both localized series routes. The arrival marker opened the English index. Reduced motion retains the fixed overview. The fallback SVG remains the original waterfront with accessible text links. Physical phone performance and interactive approval are pending.

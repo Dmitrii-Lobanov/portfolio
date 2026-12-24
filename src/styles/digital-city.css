@@ -79,10 +79,10 @@ body:has(.digital-city) .site-header nav:after {
   min-height: 180svh;
   scroll-margin-top: -90px;
 }
-.digital-city #tinkoff {
+.digital-city :is(#tinkoff, #kanban) {
   min-height: 270svh;
 }
-.digital-city #kanban {
+.digital-city #observatory {
   min-height: 100svh;
 }
 .digital-city section > div {
@@ -187,7 +187,7 @@ body:has(.digital-city) .site-header nav:after {
     scroll-behavior: auto;
   }
   .digital-city section,
-  .digital-city #tinkoff {
+  .digital-city :is(#tinkoff, #kanban) {
     min-height: 100svh;
   }
   .digital-city section > div {
@@ -197,10 +197,10 @@ body:has(.digital-city) .site-header nav:after {
 .city-stage:after {
   opacity: var(--shade, 1);
 }
-.digital-city #tinkoff > div:not(:focus-within) {
+.digital-city :is(#tinkoff, #kanban) > div:not(:focus-within) {
   opacity: var(--copy, 1);
 }
-.digital-city #tinkoff[data-away] > div:not(:focus-within) {
+.digital-city :is(#tinkoff, #kanban)[data-away] > div:not(:focus-within) {
   pointer-events: none;
 }
 @media (min-width: 901px) and (aspect-ratio > 6 / 5) {
@@ -231,7 +231,20 @@ body:has(.digital-city) .site-header nav:after {
   .digital-city section a {
     pointer-events: auto;
   }
-  .digital-city #tinkoff[data-away] > div:not(:focus-within) a {
+  .digital-city :is(#tinkoff, #kanban)[data-away] > div:not(:focus-within) a {
     pointer-events: none;
   }
+}
+
+.city-marker a:is(:hover, :focus-visible) {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.city-marker a[data-below] {
+  transform: translateX(-50%);
+}
+.city-marker a[data-below]:before {
+  top: auto;
+  bottom: 100%;
+  height: 14px;
 }

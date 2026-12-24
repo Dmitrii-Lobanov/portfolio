@@ -1,6 +1,7 @@
 import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { district } from "./district";
+import { headland } from "./observatory";
 
 function water() {
   return new Reflector(new T.PlaneGeometry(350, 350), {
@@ -59,7 +60,7 @@ function water() {
 export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene();
-  const disposeTextures = district(scene);
+  const { dispose, dome } = district(scene);
   const harbor = water();
   harbor.rotation.x = -Math.PI / 2;
   // Only architecture and route lights belong in the reflection target.
@@ -96,15 +97,27 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     [8, 3.7, 10, 6, 1.9, 30],
     [-2, 5.4, 13, 5, 1.5, 36],
   ];
-  const curve = (i: number) =>
+  // Continue from the existing campus pose without changing the first spline.
+  const approach = [
+    keys[keys.length - 1],
+    [-7, 6, 17, 5, 1.8, 36],
+    [-12, 7, 25, 3, 2, 35],
+    [-12, 8, 36, -6, 1.7, 30],
+    [-11, 7, 43, -18, 1.8, 36],
+    [-18, 5, 53, -24, 3, 36],
+    [-31, 4.8, 56, headland.x, 3.55, headland.z],
+  ];
+  const curve = (i: number, poses = keys) =>
     new T.CatmullRomCurve3(
-      keys.map((k) => new T.Vector3(k[i], k[i + 1], k[i + 2])),
+      poses.map((k) => new T.Vector3(k[i], k[i + 1], k[i + 2])),
       false,
       "catmullrom",
       0.48,
     );
   const path = curve(0),
-    gaze = curve(3);
+    gaze = curve(3),
+    orbit = curve(0, approach),
+    destination = curve(3, approach);
   const focus = new T.Vector3(),
     anchor = new T.Vector3();
   let visible = true,
@@ -125,14 +138,29 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       1,
     );
     const t = motion.matches ? 0 : progress;
-    gaze.getPoint(t, focus);
-    path.getPoint(t, camera.position);
+    const leg = motion.matches
+      ? 0
+      : T.MathUtils.clamp((y - end) / (stops[3].offsetTop - end), 0, 1);
+    if (leg > 0) {
+      destination.getPoint(leg, focus);
+      orbit.getPoint(leg, camera.position);
+    } else {
+      gaze.getPoint(t, focus);
+      path.getPoint(t, camera.position);
+    }
+    const crossing =
+      T.MathUtils.smoothstep(leg, 0.32, 0.5) -
+      T.MathUtils.smoothstep(leg, 0.7, 0.93);
+    dome(leg, labels[2].matches(":hover,:focus-visible"));
     const turn =
       T.MathUtils.smoothstep(t, 0.55, 0.72) -
       T.MathUtils.smoothstep(t, 0.82, 0.97);
     const shift = narrow
       ? 0
-      : 0.19 - 0.15 * turn - 0.025 * (1 - T.MathUtils.smoothstep(t, 0, 0.2));
+      : 0.19 +
+        0.038 * T.MathUtils.smoothstep(leg, 0.72, 1) -
+        0.15 * (turn + crossing) -
+        0.025 * (1 - T.MathUtils.smoothstep(t, 0, 0.2));
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     camera.fov = narrow ? 49 : 39;
@@ -162,28 +190,40 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     const clear =
       T.MathUtils.smoothstep(t, 0.61, 0.705) -
       T.MathUtils.smoothstep(t, 0.85, 0.96);
-    stage?.style.setProperty("--shade", String(1 - clear * 0.88));
+    stage?.style.setProperty("--shade", String(1 - (clear + crossing) * 0.88));
     stops[1].toggleAttribute("data-away", t >= 0.705);
     stops[1].style.setProperty(
       "--copy",
       String(1 - T.MathUtils.smoothstep(t, 0.61, 0.705)),
     );
+    stops[2].toggleAttribute("data-away", leg >= 0.49);
+    stops[2].style.setProperty(
+      "--copy",
+      String(1 - T.MathUtils.smoothstep(leg, 0.31, 0.49)),
+    );
     renderer.render(scene, camera);
     for (const [i, label] of labels.entries()) {
       if (i === 0) anchor.set(0.5, 13.63, -0.6);
-      else anchor.set(5, 4, 36);
+      else if (i === 1) anchor.set(5, 4, 36);
+      else anchor.copy(headland).setY(7.66);
       anchor.project(camera);
       const x = ((anchor.x + 1) * w) / 2,
         y = ((1 - anchor.y) * h) / 2;
       label.hidden =
-        t > 0.15 ||
+        (t > 0.15 && !(i === 2 && leg > 0.9)) ||
         x < 45 ||
         x > w - (narrow ? 68 : 86) ||
         y < (narrow ? 55 : 132);
+      const below = i === 2 && narrow && leg === 0;
+      label.toggleAttribute("data-below", below);
       label.style.left = `${x}px`;
-      label.style.top = `${y}px`;
+      label.style.top = `${below ? h - 54 : y}px`;
     }
-    marker.style.opacity = String(1 - T.MathUtils.smoothstep(t, 0.06, 0.16));
+    marker.style.opacity = String(
+      1 -
+        T.MathUtils.smoothstep(t, 0.06, 0.16) +
+        T.MathUtils.smoothstep(leg, 0.9, 0.98),
+    );
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -207,6 +247,8 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   });
   const abort = new AbortController();
   const opts = { signal: abort.signal };
+  for (const event of ["pointerenter", "pointerleave", "focus", "blur"])
+    labels[2].addEventListener(event, schedule, opts);
   window.addEventListener("scroll", schedule, { ...opts, passive: true });
   window.addEventListener("resize", schedule, opts);
   size.observe(route);
@@ -217,13 +259,15 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   resize();
   return () => {
     stage?.style.removeProperty("--shade");
-    stops[1].removeAttribute("data-away");
-    stops[1].style.removeProperty("--copy");
+    for (const stop of stops) {
+      stop.removeAttribute("data-away");
+      stop.style.removeProperty("--copy");
+    }
     abort.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();
     size.disconnect();
-    disposeTextures();
+    dispose();
     harbor.dispose();
     scene.traverse((item) => {
       if (!(item instanceof T.Mesh)) return;

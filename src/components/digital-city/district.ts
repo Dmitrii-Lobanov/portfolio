@@ -1,6 +1,7 @@
 import * as T from "three";
 import { twilight } from "./atmosphere";
 import { curtainWall } from "./glass";
+import { observatory } from "./observatory";
 import { shoreline } from "./shoreline";
 
 // Keep the skyline stable across reloads, viewport sizes and camera poses.
@@ -172,55 +173,65 @@ export function district(scene: T.Scene) {
   }
   shoreline(scene, random, glints);
   for (const x of [-0.85, -0.35, 0.15, 0.65, 1.15]) glints.push(x, 1.15, 4.4);
-  const road = new T.CatmullRomCurve3(
-    [
-      [0, 0.5, 4],
-      [-0.7, 0.68, 7],
-      [0.3, 0.96, 9],
-      [4, 1.22, 11],
-      [7, 1.35, 14],
-      [7.5, 1.38, 20],
-      [5, 1.05, 27],
-      [5, 0.53, 33],
-    ].map((v) => new T.Vector3(...v)),
-  );
-  for (let i = 0; i < 150; i++) {
-    const p = road.getPointAt(i / 150),
-      t = road.getTangentAt(i / 150),
-      angle = Math.atan2(t.x, t.z);
+  bridge([
+    [0, 0.5, 4],
+    [-0.7, 0.68, 7],
+    [0.3, 0.96, 9],
+    [4, 1.22, 11],
+    [7, 1.35, 14],
+    [7.5, 1.38, 20],
+    [5, 1.05, 27],
+    [5, 0.53, 33],
+  ]);
+  bridge([
+    [-1, 0.54, 32],
+    [-4, 1.1, 31],
+    [-9, 1.65, 32],
+    [-14, 1.75, 38],
+    [-19, 1.82, 42],
+    [-24, 1.85, 41],
+    [-25, 1.85, 39],
+  ]);
+  function bridge(points: number[][]) {
+    const road = new T.CatmullRomCurve3(points.map((v) => new T.Vector3(...v)));
+    for (let i = 0; i < 150; i++) {
+      const p = road.getPointAt(i / 150),
+        t = road.getTangentAt(i / 150),
+        angle = Math.atan2(t.x, t.z);
 
-    part(p.x, p.y, p.z, 1.4, 0.17, 0.24, 0x384051, false, angle);
-    if (i % 14 === 0)
-      part(p.x, p.y / 2, p.z, 0.47, p.y, 0.41, 0x495265, false, angle);
-  }
-  for (const offset of [-0.65, -0.29, 0.29, 0.65]) {
-    const path = new T.CatmullRomCurve3(
-      road.getSpacedPoints(100).map((p, i) => {
-        const t = road.getTangentAt(i / 100);
-        return p.add(new T.Vector3(t.z * offset, 0.13, -t.x * offset));
-      }),
-    );
-    // A translucent sheath keeps the bridge light continuous even at grazing angles.
-    scene.add(
-      new T.Mesh(
-        new T.TubeGeometry(path, 140, 0.115, 6),
-        new T.MeshBasicMaterial({
-          color: 0xff5b0d,
-          transparent: true,
-          opacity: 0.36,
-          depthWrite: false,
-          blending: T.AdditiveBlending,
+      part(p.x, p.y, p.z, 1.4, 0.17, 0.24, 0x384051, false, angle);
+      if (i % 14 === 0)
+        part(p.x, p.y / 2, p.z, 0.47, p.y, 0.41, 0x495265, false, angle);
+    }
+    for (const offset of [-0.65, -0.29, 0.29, 0.65]) {
+      const path = new T.CatmullRomCurve3(
+        road.getSpacedPoints(100).map((p, i) => {
+          const t = road.getTangentAt(i / 100);
+          return p.add(new T.Vector3(t.z * offset, 0.13, -t.x * offset));
         }),
-      ),
-    );
-    scene.add(
-      new T.Mesh(
-        new T.TubeGeometry(path, 140, 0.034, 6),
-        new T.MeshBasicMaterial({
-          color: Math.abs(offset) > 0.5 ? 0xff5210 : 0xffcb70,
-        }),
-      ),
-    );
+      );
+      // A translucent sheath keeps the bridge light continuous even at grazing angles.
+      scene.add(
+        new T.Mesh(
+          new T.TubeGeometry(path, 140, 0.115, 6),
+          new T.MeshBasicMaterial({
+            color: 0xff5b0d,
+            transparent: true,
+            opacity: 0.36,
+            depthWrite: false,
+            blending: T.AdditiveBlending,
+          }),
+        ),
+      );
+      scene.add(
+        new T.Mesh(
+          new T.TubeGeometry(path, 140, 0.034, 6),
+          new T.MeshBasicMaterial({
+            color: Math.abs(offset) > 0.5 ? 0xff5210 : 0xffcb70,
+          }),
+        ),
+      );
+    }
   }
   // A second quay shares the same world coordinates as the bridge.
   const island = new T.Group();
@@ -228,7 +239,7 @@ export function district(scene: T.Scene) {
   island.rotation.y = Math.PI;
   scene.add(island);
   const localLights: number[] = [];
-  shoreline(island, random, localLights);
+  shoreline(island, random, localLights, true);
   for (let i = 0; i < localLights.length; i += 3)
     glints.push(
       5 - localLights[i],
@@ -302,6 +313,7 @@ export function district(scene: T.Scene) {
     part(5 + side * 0.93, 0.48, 31, 0.06, 0.06, 5.6, 0xffb352, true);
     for (let j = 0; j < 6; j++) glints.push(5 + side * 0.93, 0.58, 29 + j);
   }
+  const dome = observatory(scene, glints, random, textures);
   const sprite = new T.CanvasTexture(halo);
   textures.push(sprite);
   const lights = new T.BufferGeometry();
@@ -318,9 +330,12 @@ export function district(scene: T.Scene) {
     }),
   );
   scene.add(points);
-  return () => {
-    lights.dispose();
-    points.material.dispose();
-    for (const t of textures) t.dispose();
+  return {
+    dome,
+    dispose() {
+      lights.dispose();
+      points.material.dispose();
+      for (const t of textures) t.dispose();
+    },
   };
 }
