@@ -39,15 +39,17 @@ function water() {
  vec2 p=vec2(dot(world.xz,vec2(axis.y,-axis.x)),dot(world.xz,axis));
  float wave=noise(p*vec2(.8,8.))*.65+noise(p*vec2(2.4,21.))*.35-.5;
  float nearWater=1.-smoothstep(32.,115.,distance(cameraPosition,world));
- uv+=vec2(.019,.15)*wave*nearWater;
+ uv+=vec2(.012,.115)*wave*nearWater;
  // Vertical scatter softens reflected windows into broken light trails.
  vec3 reflection=vec3(0.);
  for(int i=-2;i<=2;i++){
- reflection+=texture2D(tDiffuse,uv+vec2(0.,float(i)*.005)).rgb*.2;
+ reflection+=texture2D(tDiffuse,uv+vec2(0.,float(i)*.009)).rgb*.2;
  }
  vec3 base=mix(vec3(.009,.028,.058),vec3(.001,.009,.025),nearWater);
- vec3 light=reflection*vec3(.81,.59,.38);
- gl_FragColor=vec4(base*(1.+wave*.35)+light*(.8+wave*.54),1.);
+ // Amplify warm shore lights while keeping reflected sky subdued.
+ float gold=max(0.,reflection.r-reflection.b);
+ vec3 light=reflection*vec3(.84,.68,.44)+gold*vec3(1.65,.62,.075);
+ gl_FragColor=vec4(base*(1.+wave*.35)+light*(.93+wave*1.55),1.);
  #include <colorspace_fragment>
  }`,
     },

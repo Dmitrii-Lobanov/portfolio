@@ -13,31 +13,34 @@ export function curtainWall(
   sheet.height = rows * 18;
   const g = sheet.getContext("2d");
   if (!g) throw new Error("Missing texture context");
-  const lit = bright ? 0.92 : 0.11 + random() * 0.2;
+  const lit = bright ? 0.92 : 0.06 + random() * 0.12;
   for (let j = 0; j < rows; j++) {
-    const floor = lit + (random() - 0.5) * 0.24 + (j > rows * 0.83 ? 0.22 : 0);
+    // Shared office floors and brighter street-facing retail levels.
+    const floor =
+      lit + (random() < 0.13 ? 0.57 : 0) + (j > rows * 0.78 ? 0.38 : 0);
+    const intensity = 0.55 + random() * 0.35;
     let on = false;
     for (let i = 0; i < cols; i++) {
       const x = i * 14,
         y = j * 18;
-      if (i === 0 || random() < 0.57) on = random() < floor;
-      g.fillStyle = "#101b29ee";
+      if (i === 0 || random() < 0.38) on = random() < floor;
+      g.fillStyle = "#060d17ee";
       g.fillRect(x, y, 14, 18);
-      g.clearRect(x + 1, y + 1, 13, 16);
+      g.clearRect(x + 1, y + 1, 11, 13);
       if (on) {
         const room = g.createLinearGradient(x, y, x, y + 18);
         room.addColorStop(0, "#ffefa9");
         room.addColorStop(0.24, "#ffb453");
-        room.addColorStop(1, "#b64c15");
-        g.globalAlpha = 0.38 + random() * 0.62;
+        room.addColorStop(1, "#d4771a");
+        g.globalAlpha = intensity + random() * 0.1;
         g.fillStyle = room;
-        g.fillRect(x + 1, y + 1, 13, 16);
+        g.fillRect(x + 1, y + 1, 11, 13);
         g.fillStyle = "#291b21a8";
         g.fillRect(x + 2, y + 11 + random() * 3, random() * 10, 5);
         g.globalAlpha = 1;
       } else {
-        g.fillStyle = "#0a17253a";
-        g.fillRect(x + 1, y + 1, 13, 16);
+        g.fillStyle = "#06122135";
+        g.fillRect(x + 1, y + 1, 11, 13);
       }
     }
   }
@@ -66,15 +69,14 @@ export function curtainWall(
  vec3 ray=reflect(-eye,outward);
  vec4 room=texture2D(windows,pane);
  float edge=pow(1.-abs(dot(eye,outward)),3.);
- float sky=smoothstep(-.16,.22,ray.y);
- float ribbon=pow(max(0.,1.-abs(ray.y-.025)*13.),2.);
- float sheen=.68+.32*sin(7.*ray.x+3.*ray.z);
- vec3 glass=mix(vec3(.002,.009,.023),vec3(.058,.136,.235),sky)*sheen;
- glass+=vec3(.16,.077,.054)*ribbon+vec3(.043,.092,.14)*edge;
- vec3 light=room.rgb*room.a*1.65;
- float facing=.68+.32*abs(outward.z);
- vec3 color=glass*(1.-room.a*.82)+light*facing;
- color+=vec3(.025,.037,.057)*pow(abs(dot(eye,outward)),8.);
+ // Narrow sky reflections graze the side elevations and upper panes.
+ float sky=smoothstep(-.05,.24,ray.y);
+ float ribbon=exp(-abs(ray.y-.16)*26.);
+ float sheen=.5+.5*cos(13.*ray.x+6.*ray.z);
+ vec3 glass=vec3(.002,.007,.017)+vec3(.014,.035,.075)*sky*sheen;
+ glass+=vec3(.095,.16,.24)*edge+vec3(.09,.11,.14)*ribbon*(.1+edge);
+ vec3 light=room.rgb*room.a*1.9;
+ vec3 color=glass*(1.-room.a*.85)+light*(.74+.26*abs(outward.z));
  // A darkened foot anchors the building to its podium.
  color*=smoothstep(.0,.68,point.y);
  gl_FragColor=vec4(color,1.);

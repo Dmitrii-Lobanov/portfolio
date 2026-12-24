@@ -60,8 +60,8 @@ export function district(scene: T.Scene) {
     bright = false,
   ) {
     const { map, material: wall } = curtainWall(
-      Math.ceil(h * 5),
-      Math.ceil(w * 8),
+      Math.ceil(h * (bright ? 5 : 6.6)),
+      Math.ceil(w * 9),
       bright,
       random,
     );
@@ -70,7 +70,7 @@ export function district(scene: T.Scene) {
     mesh.scale.set(w, h, w);
     mesh.position.set(x, y + h / 2, z);
     scene.add(mesh);
-    part(x, y + h, z, w + 0.06, 0.09, w + 0.06, 0x495767);
+    part(x, y + h, z, w + 0.06, 0.05, w + 0.06, 0x495767);
     if (!bright) {
       for (let j = 0; j < 3; j++)
         part(
@@ -93,7 +93,7 @@ export function district(scene: T.Scene) {
           0.018,
           h,
           0.026,
-          0xa1b4c7,
+          0x6885a4,
         );
         part(
           x + sign * w * 0.505,
@@ -102,7 +102,7 @@ export function district(scene: T.Scene) {
           0.026,
           h,
           0.018,
-          0xa1b4c7,
+          0x6885a4,
         );
       }
     }
@@ -120,15 +120,18 @@ export function district(scene: T.Scene) {
       part(x, y + h - 0.08, z, w + 0.04, 0.035, w + 0.04, 0xffbb69, true);
   }
   for (const [x, z, w, h] of [
-    [-5, -3, 1.8, 5.9],
-    [-3.1, -4, 1.5, 7.3],
-    [3, -3, 1.9, 6.6],
-    [5.3, -1, 1.6, 8.2],
+    [-5, -3, 1.55, 6.7],
+    [-3.1, -4, 1.25, 8.6],
+    [3, -3, 1.35, 7.2],
+    [5.3, -1, 1.6, 7.45],
     [6.9, 1, 1.3, 4],
     [-6.3, 1, 1.4, 3.8],
     [-4, 0.4, 1.8, 4.7],
     [-2.2, 1.7, 1.3, 6],
-    [3.3, 1, 1.65, 5.25],
+    [3.3, 1, 1.85, 4.65],
+    [1.95, 2.45, 1, 3.65],
+    [-1.4, -3, 1.05, 5.5],
+    [-5.95, 2.65, 1, 2.35],
     [5, 3, 1.4, 3.5],
     [-4.8, 4, 1.35, 2.8],
     [0.2, 3.1, 2.5, 1.6],
@@ -136,15 +139,26 @@ export function district(scene: T.Scene) {
     [-2.3, 4.7, 2, 1.2],
   ])
     tower(x, z, 0.4, w, h, h < 2);
-  tower(0.5, -0.6, 0.4, 2.65, 7.8);
-  tower(0.5, -0.6, 8.2, 2.16, 2.25);
-  tower(0.5, -0.6, 10.45, 1.52, 1.1, true);
-  tower(0.5, -0.6, 11.55, 0.92, 0.6, true);
-  part(0.5, 12.85, -0.6, 0.055, 1.5, 0.055, 0xffbd71, true);
+  // Offset penthouses break up the roofline on either side of the spire.
+  tower(5.1, -1, 7.85, 1.18, 0.82);
+  tower(4.93, -1, 8.67, 0.82, 0.46);
+  tower(-5, -3, 7.1, 1.2, 0.38, true);
+  tower(0.5, -0.6, 0.4, 2.04, 7.6);
+  tower(0.5, -0.6, 8, 1.78, 2.6);
+  tower(0.5, -0.6, 10.6, 1.43, 0.76);
+  tower(0.5, -0.6, 11.36, 0.64, 0.45, true);
+  for (const [base, height, width] of [
+    [11.81, 0.52, 0.28],
+    [12.33, 0.62, 0.12],
+    [12.95, 0.68, 0.045],
+  ]) {
+    part(0.5, base + height / 2, -0.6, width, height, width, 0xffd791, true);
+    part(0.5, base, -0.6, width + 0.12, 0.055, width + 0.12, 0xff9c36, true);
+  }
   part(0.5, 13.63, -0.6, 0.095, 0.095, 0.095, 0xff6330, true);
 
   // Add small halos around emissive surfaces without a full-frame bloom pass.
-  const glints: number[] = [0.5, 13.63, -0.6];
+  const glints: number[] = [0.5, 13.63, -0.6, 0.5, 12.1, -0.6];
   const halo = document.createElement("canvas");
   halo.width = halo.height = 64;
   const glow = halo.getContext("2d");
@@ -192,7 +206,7 @@ export function district(scene: T.Scene) {
         new T.MeshBasicMaterial({
           color: 0xff5b0d,
           transparent: true,
-          opacity: 0.18,
+          opacity: 0.36,
           depthWrite: false,
           blending: T.AdditiveBlending,
         }),
@@ -217,7 +231,7 @@ export function district(scene: T.Scene) {
       map: sprite,
       size: 2.1,
       transparent: true,
-      opacity: 0.45,
+      opacity: 0.78,
       blending: T.AdditiveBlending,
       depthWrite: false,
     }),

@@ -13,8 +13,8 @@ export function twilight(random: () => number) {
     [0, "#03172d"],
     [0.38, "#183454"],
     [0.59, "#455678"],
-    [0.685, "#cf8583"],
-    [0.735, "#fbab89"],
+    [0.685, "#9e677d"],
+    [0.735, "#ba7380"],
     [1, "#193454"],
   ] as const)
     gradient.addColorStop(stop, color);
@@ -54,7 +54,7 @@ export function twilight(random: () => number) {
         const right = random() - 0.5;
         for (let j = 0; j < scale; j++)
           heights[x + j] +=
-            (left + ((right - left) * j) / scale) * scale ** 0.74;
+            (left + ((right - left) * j) / scale) * scale ** 0.65;
         left = right;
       }
     }
@@ -63,9 +63,11 @@ export function twilight(random: () => number) {
     for (let x = 0; x < width; x++)
       ctx.lineTo(x, 365 + layer * 31 + heights[x] * (1 - layer * 0.18));
     ctx.lineTo(width, 600);
-    ctx.fillStyle = ["#46516d", "#263d5a", "#172f4a", "#10253e"][layer];
+    ctx.fillStyle = ["#334969", "#263d5a", "#172f4a", "#10253e"][layer];
+    ctx.filter = "blur(6px)";
     ctx.fill();
-    mist(396 + layer * 26, 47, "#92a7c521");
+    ctx.filter = "none";
+    mist(396 + layer * 26, 65, "#729acc30");
   }
   ctx.shadowColor = "#ff9442";
   ctx.shadowBlur = 6;
