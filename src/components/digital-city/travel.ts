@@ -69,7 +69,7 @@ export function travel(
       const to = destination.getBoundingClientRect().top + window.scrollY;
       event.preventDefault();
       // Give the two large orbits more time than the straight approaches.
-      const duration = [8500, 2600, 3600, 3900, 3300, 3200][index];
+      const duration = [8500, 2600, 3600, 3900, 3300, 4700][index];
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
       link.blur();
       trip = {

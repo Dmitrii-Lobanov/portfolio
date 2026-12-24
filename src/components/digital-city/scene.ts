@@ -100,8 +100,15 @@ function water() {
 export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene();
-  const { dispose, dome, routeGlow, animate, backdrop, observatoryBridge } =
-    district(scene);
+  const {
+    dispose,
+    dome,
+    routeGlow,
+    animate,
+    backdrop,
+    observatoryBridge,
+    studioBridge,
+  } = district(scene);
   const harbor = water();
   const waterUniforms = (harbor.material as T.ShaderMaterial).uniforms;
   harbor.rotation.x = -Math.PI / 2;
@@ -149,9 +156,13 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   ];
   // Follow the same centerline as traffic. Look through each bend so the
   // next stretch of road stays in frame even when the user stops scrolling.
-  function bridgePose(progress: number, clearance: number) {
-    const eye = observatoryBridge.getPointAt(progress);
-    const aim = observatoryBridge.getPointAt(progress + 0.15);
+  function bridgePose(
+    road: T.CatmullRomCurve3,
+    progress: number,
+    clearance: number,
+  ) {
+    const eye = road.getPointAt(progress);
+    const aim = road.getPointAt(progress + 0.15);
     return [eye.x, eye.y + clearance, eye.z, aim.x, aim.y + 0.35, aim.z];
   }
   const approach = [
@@ -159,11 +170,11 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     [-1, 4.4, 20, 3.5, 1.65, 34],
     [-0.4, 3.25, 25.5, -2.6, 1.15, 31.7],
     [-2.2, 2.65, 29.7, -6.5, 1.5, 31.25],
-    bridgePose(0.13, 1.15),
-    bridgePose(0.25, 0.91),
-    bridgePose(0.38, 0.93),
-    bridgePose(0.52, 1.06),
-    bridgePose(0.63, 1.45),
+    bridgePose(observatoryBridge, 0.13, 1.15),
+    bridgePose(observatoryBridge, 0.25, 0.91),
+    bridgePose(observatoryBridge, 0.38, 0.93),
+    bridgePose(observatoryBridge, 0.52, 1.06),
+    bridgePose(observatoryBridge, 0.63, 1.45),
     [-18.5, 4.05, 43.1, -23.2, 2.55, 40.1],
     [-22, 5.3, 48, -25, 3.1, 36],
     [-31, 4.8, 56, headland.x, 3.55, headland.z],
@@ -182,10 +193,18 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   );
   const flight = [
     approach[approach.length - 1],
-    [-36, 7, 52, -25, 4, 35],
-    [-46, 11, 44, -25, 4, 34],
-    [-56, 14, 29, -39, 6, 12],
-    [-59, 12, 12, ...terrace.point(0, 1.8, 1)],
+    [-32, 4.35, 48, -26, 3.2, 35],
+    [-32.2, 3.85, 41, -30, 2.2, 35],
+    [-32, 3.45, 37, -35.8, 2.14, 34.4],
+    bridgePose(studioBridge, 0.16, 1.14),
+    bridgePose(studioBridge, 0.27, 0.96),
+    bridgePose(studioBridge, 0.4, 0.92),
+    bridgePose(studioBridge, 0.53, 1.04),
+    bridgePose(studioBridge, 0.65, 1.48),
+    // Peel away from the roadway and climb around the open terrace side.
+    [-47.8, 5.2, 16.8, -47, 4.2, 6],
+    [-54.9, 10.1, 15, ...terrace.point(0, 0.75, 1)],
+    [-58.4, 12.15, 9.8, ...terrace.point(0, 1.7, 0.5)],
     [...terrace.point(0, 2.2, 9), ...terrace.point(0, 1.7, 0)],
     [...terrace.point(0, 1.85, 3.8), ...terrace.point(0, 1.78, 0)],
   ];
@@ -195,9 +214,17 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     flight[flight.length - 1],
     [...terrace.point(0, 1.95, 6.3), ...terrace.point(0, 1.74, 0)],
     [...terrace.point(0, 2.4, 11), ...terrace.point(0, 1.7, 0)],
-    [-66, 17, 17, -44, 8, 5],
-    [-76, 25, 33, -36, 5, 10],
-    [-85, 32, 55, -24, 3, 16],
+    // Round the corner at roof height, keeping the desk in view until
+    // the bridge emerges behind the tower. Then widen out over the bay.
+    [-58.6, 12.5, 3.5, -46, 10.1, 3],
+    [-58.8, 14.8, -2.6, -45.6, 9.2, 3.4],
+    [-57.6, 20.5, -9.4, -44, 9.2, 5],
+    [-59, 26, -15, -40, 8.4, 9],
+    [-68, 30, -16, -34, 6, 14],
+    [-81, 32, -8, -27, 4, 18],
+    [-92, 33, 10, -23, 3, 20],
+    [-97, 36, 34, -21, 3, 20],
+    [-96, 37, 56, -21, 3, 18],
     [-91, 36, 72, -21, 3, 17],
   ];
   const curve = (i: number, poses = keys) =>
@@ -272,10 +299,10 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     if (leg > 0.65 && portrait?.loading === "lazy") portrait.loading = "eager";
     // Cut behind the opaque About section when travel is disabled.
     const pullback = reduced ? Number(y >= offsets[4]) : timings[4](studioExit);
-    const reveal = T.MathUtils.smoothstep(pullback, 0.24, 0.46);
+    const reveal = T.MathUtils.smoothstep(pullback, 0.13, 0.34);
     const closing = T.MathUtils.smoothstep(pullback, 0.69, 1);
     routeGlow.opacity =
-      0.36 + 0.49 * T.MathUtils.smoothstep(pullback, 0.44, 0.86);
+      0.36 + 0.49 * T.MathUtils.smoothstep(pullback, 0.31, 0.74);
     if (pullback > 0) {
       retreat.getPoint(pullback, camera.position);
       skyline.getPoint(pullback, focus);
@@ -293,7 +320,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       path.getPoint(intro, camera.position);
     }
     const entering =
-      T.MathUtils.smoothstep(arrival, 0.25, 0.5) -
+      T.MathUtils.smoothstep(arrival, 0.12, 0.3) -
       T.MathUtils.smoothstep(arrival, 0.74, 0.98);
     const crossing =
       T.MathUtils.smoothstep(leg, 0.12, 0.33) -

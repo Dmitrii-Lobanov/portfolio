@@ -130,3 +130,15 @@ The camera follows the promenade from over the water and rises above the bridge 
 Camera and gaze use samples of the traffic path between campus and the observatory. The camera looks ahead through the bends and lifts over the final turn to reveal the dome. Both chapter poses remain unchanged.
 
 Checked 11 positions in local Chrome at 1280 × 760 EN and 390 × 844 RU, plus sampled clearance along the bridge. Keyboard and touch travel reached the observatory in about 3.9 seconds. Interruption and reduced motion passed. Physical phone performance remains unverified.
+
+## Studio bridge pass
+
+The camera follows the traffic curve from the west gallery, rises around the tower and enters through the open terrace. The observatory and studio chapter views and Contact pullback are unchanged.
+
+Reviewed the crossing and climb in local Chrome at 1280 × 760 EN and 390 × 844 RU. Sampled bridge and tower clearance and widened the climb to show the rooftop before entering. Physical phone testing remains open.
+
+## Contact sweep
+
+The camera backs through the terrace opening, rounds the corner of the tower and rises over the bay. The route brightens before Contact appears. The Contact link now takes 4.7 seconds. Manual scroll distance and the final pose stay unchanged.
+
+Reviewed the transition at 1280 × 760 EN and 390 × 844 RU in local Chrome. Keyboard and touch navigation reached Contact in about 4.7 seconds. Physical phone performance remains unverified.

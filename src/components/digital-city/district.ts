@@ -296,7 +296,7 @@ export function district(scene: T.Scene) {
     [-25, 1.85, 39],
   ]);
   // Continue the route from the west gallery to the studio landing.
-  bridge([
+  const studioBridge = bridge([
     [-29, 1.86, 35],
     [-34, 1.92, 35],
     [-39, 1.8, 31],
@@ -542,6 +542,7 @@ export function district(scene: T.Scene) {
   return {
     dome,
     observatoryBridge,
+    studioBridge,
     backdrop,
     routeGlow,
     animate(seconds: number) {

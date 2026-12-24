@@ -2,7 +2,7 @@
 
 Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#scroll-journey) ready for interactive review on /en/digital-city and /ru/digital-city. The approved Phase 2 skyline remains the visual baseline. Static 1.4 studies set aside. No homepage change, push or deployment.
 
-**Next task** — Await hands-on review of the [observatory bridge pass](milestones/02-waterfront.md#observatory-bridge-pass). Revisit the roadmap after review. Physical phone validation remains open.
+**Next task** — Await hands-on review of the [Contact sweep](milestones/02-waterfront.md#contact-sweep). Revisit the roadmap after review. Physical phone validation remains open.
 
 ## Journal
 
@@ -30,3 +30,5 @@ Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#s
 - Promenades — Walkers, swaying canopies and street furniture ready for local review.
 - Street-level pass — Lower camera from Tinkoff to Reliable Kanban ready for local review.
 - Observatory bridge pass — Traffic-level crossing from Reliable Kanban ready for local review.
+- Studio bridge pass — Low crossing and rooftop climb ready for local review.
+- Contact sweep — Rooftop orbit and city reveal ready for local review.
