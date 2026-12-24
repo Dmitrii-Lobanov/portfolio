@@ -44,3 +44,11 @@ Compare [desktop](../references/phase-2/gold1280.png) and [mobile](../references
 Same local Chrome production harness, three fresh loads each. Desktop transferred 372 KiB with LCP 260/60/60 ms. Mobile transferred 367 KiB with LCP 64/72/96 ms. No layout shift or horizontal overflow observed. Both locales, keyboard, drag, emulated touch, 320 px reduced motion, context loss and no-JS link passed. Build, TypeScript and focused Biome checks passed. Visual approval and physical phone GPU checks remain open.
 
 **Review outcome** — Visual direction approved by the user at `98a5181`. Physical phone checks remain open.
+
+## Scroll journey
+
+This supersedes the slider instructions above. Run the local preview and scroll /en/digital-city or /ru/digital-city. The opening frames both islands. Scroll forward to descend toward Tinkoff, orbit the tower and follow the illuminated bridge to the twin Kanban studios. Scroll back to retrace the same path. The projected labels open the cases directly. In-page links jump between stops. Reduced motion keeps a single overview. The SVG and ordinary project links remain when WebGL is unavailable.
+
+The camera and look target follow paired splines timed to the real section offsets. Native scrolling stays in control. The backdrop tracks the waterline vertically but is still a flat sky. The campus is an approach model. The observatory and remaining city are outside this review.
+
+Checked the local production build in Chrome at 1280 and 390 CSS pixels in English and 1024 and 320 in Russian, including 320 reduced motion. Inspected opening, approach, orbit, turn and arrival frames. Verified wheel reversal, keyboard anchor navigation, emulated touch return, context loss and no-JS case links. No horizontal overflow observed. TypeScript and scoped Biome passed. Screenshots sampled at reduced pixel density for layout inspection. No physical GPU or full-resolution performance conclusions. Await interactive review.

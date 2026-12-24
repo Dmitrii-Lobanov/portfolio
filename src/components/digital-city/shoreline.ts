@@ -14,7 +14,7 @@ function coast(a: number, inset: number, height: number) {
 }
 
 export function shoreline(
-  scene: T.Scene,
+  scene: T.Object3D,
   random: () => number,
   glints: number[],
 ) {

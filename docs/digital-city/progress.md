@@ -1,8 +1,8 @@
 # Current handoff
 
-Branch `digital-city-redesign`. Phase 2 visual direction approved at `98a5181`. Physical device validation remains open. [Phase 1.4 supporting views](references/explorations/supporting.html) ready for review. No push or deployment.
+Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#scroll-journey) ready for interactive review on /en/digital-city and /ru/digital-city. The approved Phase 2 skyline remains the visual baseline. Static 1.4 studies set aside. No homepage change, push or deployment.
 
-**Next task** — Await feedback on supporting views before starting [Phase 1.5 review](milestones/01-art-direction.md). Keep the existing homepage intact until integration.
+**Next task** — Await hands-on feedback on the overview, Tinkoff orbit and bridge turn toward Kanban. Revisit the roadmap after review. Physical phone validation remains open.
 
 ## Journal
 
@@ -16,3 +16,4 @@ Branch `digital-city-redesign`. Phase 2 visual direction approved at `98a5181`. 
 - Phase 2 refinement — Updated glass, lighting, atmosphere, reflections and quay geometry. Desktop and mobile production evidence saved in the [report](milestones/02-waterfront.md). Visual review and physical device checks remain open.
 - Phase 2 second refinement — Darker glass, a narrower skyline landmark, softer ridges and golden water highlights are ready for desktop and mobile review. Approval remains pending.
 - Phase 1.4 — Bilingual portrait comparison, About, knowledge base, contact and footer studies checked. Recommend keeping three districts.
+- Scroll journey — Native scroll and two districts in one scene. Local production preview checked in both languages.

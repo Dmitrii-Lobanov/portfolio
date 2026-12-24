@@ -35,7 +35,7 @@ function water() {
  void main(){
  vec2 uv=projected.xy/projected.w;
  // Orient the wavelets across the line of sight as the camera turns.
- vec2 axis=normalize(cameraPosition.xz);
+ vec2 axis=normalize(vec2(viewMatrix[0][2],viewMatrix[2][2]));
  vec2 p=vec2(dot(world.xz,vec2(axis.y,-axis.x)),dot(world.xz,axis));
  float wave=noise(p*vec2(.8,8.))*.65+noise(p*vec2(2.4,21.))*.35-.5;
  float nearWater=1.-smoothstep(32.,115.,distance(cameraPosition,world));
@@ -49,49 +49,141 @@ function water() {
  // Amplify warm shore lights while keeping reflected sky subdued.
  float gold=max(0.,reflection.r-reflection.b);
  vec3 light=reflection*vec3(.84,.68,.44)+gold*vec3(1.65,.62,.075);
- gl_FragColor=vec4(base*(1.+wave*.35)+light*(.93+wave*1.55),1.);
+ gl_FragColor=vec4(base*(1.+wave*.35)+light*(.93+wave*1.55)*nearWater,1.);
  #include <colorspace_fragment>
  }`,
     },
   });
 }
 
-export function mount(
-  canvas: HTMLCanvasElement,
-  control: HTMLInputElement,
-  marker: HTMLAnchorElement,
-) {
+export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene();
   const disposeTextures = district(scene);
   const harbor = water();
   harbor.rotation.x = -Math.PI / 2;
+  // Only architecture and route lights belong in the reflection target.
+  const reflect = harbor.onBeforeRender;
+  harbor.onBeforeRender = function (...args) {
+    const sky = scene.background;
+    scene.background = null;
+    try {
+      reflect.apply(this, args);
+    } finally {
+      scene.background = sky;
+    }
+  };
   scene.add(harbor);
-  const camera = new T.PerspectiveCamera(36, 1, 0.2, 210);
+  const camera = new T.PerspectiveCamera(36, 1, 0.2, 400);
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
+  const stage = canvas.parentElement;
+  const route = stage?.parentElement;
+  if (!route) throw new Error("Missing waterfront route");
+  const stops = Array.from(route.querySelectorAll("section"));
+  const labels = Array.from(marker.querySelectorAll("a"));
+  // Each pair is an eye and a point of interest. Both splines share time,
+  // so reversing native scroll retraces the exact same turn at the bridge.
+  const keys = [
+    [-65, 20, 64, 3, 3, 18],
+    [-50, 16, 43, 2, 3, 11],
+    [-32, 12, 30, 0, 4, 3],
+    [-18, 8, 27, 0, 5, 0],
+    [-6, 7, 27, 0, 5.6, 0],
+    [6, 6, 26, 0, 5.6, 0],
+    [15, 6, 18, 0, 5, 1],
+    [18, 6, 8, 2, 2, 7],
+    [13, 4.7, 6, 7, 1.8, 17],
+    [8, 3.7, 10, 6, 1.9, 30],
+    [-2, 5.4, 13, 5, 1.5, 36],
+  ];
+  const curve = (i: number) =>
+    new T.CatmullRomCurve3(
+      keys.map((k) => new T.Vector3(k[i], k[i + 1], k[i + 2])),
+      false,
+      "catmullrom",
+      0.48,
+    );
+  const path = curve(0),
+    gaze = curve(3);
+  const focus = new T.Vector3(),
+    anchor = new T.Vector3();
   let visible = true,
-    frame = 0,
-    angle = control.valueAsNumber;
-  const anchor = new T.Vector3();
+    frame = 0;
   function render() {
     frame = 0;
-    if (!visible || document.hidden) return;
-    const target = control.valueAsNumber;
-    const moving = !motion.matches && Math.abs(target - angle) > 0.05;
-    angle = moving ? angle + (target - angle) * 0.2 : target;
-    const radians = T.MathUtils.degToRad(angle + 10);
-    const radius = 36 / Math.min(1, camera.aspect);
-    camera.position.set(
-      Math.sin(radians) * radius,
-      6.65,
-      Math.cos(radians) * radius,
+    if (!visible || document.hidden || !route) return;
+    const narrow =
+      canvas.clientWidth < 901 || canvas.clientWidth / innerHeight <= 1.2;
+    const y = -route.getBoundingClientRect().top;
+    const middle = stops[1].offsetTop;
+    const end = stops[2].offsetTop;
+    const progress = T.MathUtils.clamp(
+      y < middle
+        ? (0.4 * y) / middle
+        : 0.4 + (0.6 * (y - middle)) / (end - middle),
+      0,
+      1,
     );
-    camera.lookAt(0, 5.35, 0);
+    const t = motion.matches ? 0 : progress;
+    gaze.getPoint(t, focus);
+    path.getPoint(t, camera.position);
+    const turn =
+      T.MathUtils.smoothstep(t, 0.55, 0.72) -
+      T.MathUtils.smoothstep(t, 0.82, 0.97);
+    const shift = narrow
+      ? 0
+      : 0.19 - 0.15 * turn - 0.025 * (1 - T.MathUtils.smoothstep(t, 0, 0.2));
+    const w = canvas.clientWidth,
+      h = canvas.clientHeight;
+    camera.fov = narrow ? 49 : 39;
+    camera.position
+      .sub(focus)
+      .multiplyScalar(Math.max(1, (narrow ? 1 : 1.55) / camera.aspect))
+      .add(focus);
+    camera.setViewOffset(w, h, -shift * w, -0.055 * h, w, h);
+    camera.lookAt(focus);
+    // Keep the far-shore lights on the waterline as the camera descends.
+    if (scene.background instanceof T.Texture) {
+      camera.updateMatrixWorld();
+      anchor.subVectors(focus, camera.position);
+      const distance = Math.min(
+        anchor.x === 0
+          ? Infinity
+          : (Math.sign(anchor.x) * 175 - camera.position.x) / anchor.x,
+        anchor.z === 0
+          ? Infinity
+          : (Math.sign(anchor.z) * 175 - camera.position.z) / anchor.z,
+      );
+      anchor.multiplyScalar(distance).add(camera.position);
+      anchor.y = 0;
+      anchor.project(camera);
+      scene.background.offset.y = (1 - anchor.y) * 0.5 - 0.48;
+    }
+    const clear =
+      T.MathUtils.smoothstep(t, 0.61, 0.705) -
+      T.MathUtils.smoothstep(t, 0.85, 0.96);
+    stage?.style.setProperty("--shade", String(1 - clear * 0.88));
+    stops[1].toggleAttribute("data-away", t >= 0.705);
+    stops[1].style.setProperty(
+      "--copy",
+      String(1 - T.MathUtils.smoothstep(t, 0.61, 0.705)),
+    );
     renderer.render(scene, camera);
-    anchor.set(0.5, 12.85, -0.6).project(camera);
-    marker.style.left = `${50 * (1 + anchor.x)}%`;
-    marker.style.top = `${50 * (1 - anchor.y)}%`;
-    if (moving) schedule();
+    for (const [i, label] of labels.entries()) {
+      if (i === 0) anchor.set(0.5, 13.63, -0.6);
+      else anchor.set(5, 4, 36);
+      anchor.project(camera);
+      const x = ((anchor.x + 1) * w) / 2,
+        y = ((1 - anchor.y) * h) / 2;
+      label.hidden =
+        t > 0.15 ||
+        x < 45 ||
+        x > w - (narrow ? 68 : 86) ||
+        y < (narrow ? 55 : 132);
+      label.style.left = `${x}px`;
+      label.style.top = `${y}px`;
+    }
+    marker.style.opacity = String(1 - T.MathUtils.smoothstep(t, 0.06, 0.16));
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
@@ -115,35 +207,18 @@ export function mount(
   });
   const abort = new AbortController();
   const opts = { signal: abort.signal };
-  let start = 0,
-    initial = 0;
-  canvas.addEventListener(
-    "pointerdown",
-    (e) => {
-      if (!e.isPrimary || e.button !== 0) return;
-      canvas.setPointerCapture(e.pointerId);
-      start = e.clientX;
-      initial = control.valueAsNumber;
-    },
-    opts,
-  );
-  canvas.addEventListener(
-    "pointermove",
-    (e) => {
-      if (!canvas.hasPointerCapture(e.pointerId)) return;
-      control.valueAsNumber =
-        initial + ((start - e.clientX) * 90) / canvas.clientWidth;
-      schedule();
-    },
-    opts,
-  );
-  control.addEventListener("input", schedule, opts);
+  window.addEventListener("scroll", schedule, { ...opts, passive: true });
+  window.addEventListener("resize", schedule, opts);
+  size.observe(route);
   motion.addEventListener("change", schedule, opts);
   document.addEventListener("visibilitychange", schedule, opts);
   size.observe(canvas);
   observer.observe(canvas);
   resize();
   return () => {
+    stage?.style.removeProperty("--shade");
+    stops[1].removeAttribute("data-away");
+    stops[1].style.removeProperty("--copy");
     abort.abort();
     cancelAnimationFrame(frame);
     observer.disconnect();

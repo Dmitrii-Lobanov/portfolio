@@ -25,7 +25,7 @@ export function district(scene: T.Scene) {
 
   const box = new T.BoxGeometry();
   const block = new T.Object3D();
-  const blocks = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 1000);
+  const blocks = new T.InstancedMesh(box, new T.MeshLambertMaterial(), 1400);
   const lamps = new T.InstancedMesh(box, new T.MeshBasicMaterial(), 600);
   blocks.count = 0;
   lamps.count = 0;
@@ -180,7 +180,8 @@ export function district(scene: T.Scene) {
       [4, 1.22, 11],
       [7, 1.35, 14],
       [7.5, 1.38, 20],
-      [5, 1.4, 27],
+      [5, 1.05, 27],
+      [5, 0.53, 33],
     ].map((v) => new T.Vector3(...v)),
   );
   for (let i = 0; i < 150; i++) {
@@ -220,6 +221,86 @@ export function district(scene: T.Scene) {
         }),
       ),
     );
+  }
+  // A second quay shares the same world coordinates as the bridge.
+  const island = new T.Group();
+  island.position.set(5, 0, 36);
+  island.rotation.y = Math.PI;
+  scene.add(island);
+  const localLights: number[] = [];
+  shoreline(island, random, localLights);
+  for (let i = 0; i < localLights.length; i += 3)
+    glints.push(
+      5 - localLights[i],
+      localLights[i + 1],
+      36 - localLights[i + 2],
+    );
+  for (const side of [-1, 1]) {
+    const x = 5 + side * 3.65;
+    for (let level = 0; level < 4; level++) {
+      const y = 0.42 + level * 0.9;
+      const width = 5.1 - level * 0.23;
+      const { map, material } = curtainWall(3, 34, level === 0, random);
+      textures.push(map);
+      const wing = new T.Mesh(box, [
+        material,
+        material,
+        roof,
+        roof,
+        material,
+        material,
+      ]);
+      wing.position.set(x, y + 0.45, 36);
+      wing.scale.set(width, 0.9, 6.4);
+      scene.add(wing);
+      part(x, y + 0.89, 36, width + 0.4, 0.14, 6.85, 0x829bb0);
+      part(
+        x,
+        y + 0.79,
+        36,
+        width + 0.39,
+        0.035,
+        6.84,
+        level === 3 ? 0x83deff : 0xffba70,
+        true,
+      );
+      for (const edge of [-1, 1]) {
+        part(
+          x + edge * width * 0.47,
+          y + 0.44,
+          32.76,
+          0.05,
+          0.86,
+          0.08,
+          0xb9cfe0,
+        );
+      }
+    }
+    // Rooftop skylights and fine sunshades distinguish the two studios.
+    for (let i = -2; i <= 2; i++) {
+      part(x + i * 0.65, 4.14, 36, 0.55, 0.13, 4.8, 0x263e50);
+      part(x + i * 0.65, 4.22, 36, 0.035, 0.025, 4.75, 0x91c1ce);
+    }
+    for (let i = -6; i <= 6; i++) {
+      part(x + i * 0.32, 2.24, 32.53, 0.036, 3.54, 0.085, 0x94a9b5);
+      part(
+        x + side * 2.85,
+        0.51,
+        36 + i * 0.45,
+        0.09,
+        0.16,
+        0.09,
+        0xffcf81,
+        true,
+      );
+    }
+  }
+  tower(5, 35, 0.42, 2.4, 3.05, true);
+  part(5, 3.55, 35, 3.7, 0.16, 3.6, 0x90b4c6);
+  part(5, 3.46, 33.18, 3.7, 0.045, 0.06, 0x95edff, true);
+  for (const side of [-1, 1]) {
+    part(5 + side * 0.93, 0.48, 31, 0.06, 0.06, 5.6, 0xffb352, true);
+    for (let j = 0; j < 6; j++) glints.push(5 + side * 0.93, 0.58, 29 + j);
   }
   const sprite = new T.CanvasTexture(halo);
   textures.push(sprite);

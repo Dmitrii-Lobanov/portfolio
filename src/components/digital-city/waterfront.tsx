@@ -4,24 +4,20 @@ import type { HomeLocale } from "@/content/home";
 
 export function Waterfront({ locale }: { locale: HomeLocale }) {
   const canvas = useRef<HTMLCanvasElement>(null);
-  const marker = useRef<HTMLAnchorElement>(null);
-  const view = useRef<HTMLInputElement>(null);
+  const marker = useRef<HTMLDivElement>(null);
+
   const [ready, setReady] = useState(false);
   const ru = locale === "ru";
   useEffect(() => {
     const surface = canvas.current;
-    const control = view.current;
+
     const link = marker.current;
-    if (
-      !surface ||
-      !control ||
-      !link ||
-      !surface.getContext("webgl2", { antialias: true })
-    )
+    if (!surface || !link || !surface.getContext("webgl2", { antialias: true }))
       return;
     let active = true;
     let release: (() => void) | undefined;
     function lost() {
+      active = false;
       setReady(false);
       release?.();
       release = undefined;
@@ -30,7 +26,7 @@ export function Waterfront({ locale }: { locale: HomeLocale }) {
     import("./scene")
       .then(({ mount }) => {
         if (!active) return;
-        release = mount(surface, control, link);
+        release = mount(surface, link);
         setReady(true);
       })
       .catch((error) => {
@@ -44,22 +40,13 @@ export function Waterfront({ locale }: { locale: HomeLocale }) {
   }, []);
   return (
     <div className="city-stage" data-ready={ready}>
-      <canvas
-        ref={canvas}
-        aria-label={ru ? "Финансовый район" : "Financial district"}
-      />
-      <a
-        className="city-marker"
-        ref={marker}
-        href={`/${locale}/work/cpa-platform`}
-        hidden={!ready}
-      >
-        {ru ? "Т-Банк" : "Tinkoff"} ↗
-      </a>
-      <label hidden={!ready}>
-        <span>{ru ? "Ракурс" : "Camera angle"}</span>
-        <input ref={view} type="range" min="-32" max="32" defaultValue="0" />
-      </label>
+      <canvas ref={canvas} aria-label={ru ? "Набережная" : "Waterfront"} />
+      <div className="city-marker" ref={marker} hidden={!ready}>
+        <a href={`/${locale}/work/cpa-platform`}>
+          01 / {ru ? "Т-Банк" : "Tinkoff"}
+        </a>
+        <a href={`/${locale}/work/reliable-kanban`}>02 / Reliable Kanban</a>
+      </div>
     </div>
   );
 }

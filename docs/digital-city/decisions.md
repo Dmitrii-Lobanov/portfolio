@@ -11,3 +11,5 @@ Open proposals include renderer, asset pipeline, optional drag controls, additio
 - D05 — Use Three.js directly on the prototype route for explicit on-demand rendering and resource disposal. Keep React responsible for navigation and accessible controls. Reassess after device testing.
 
 - D06 — User approved the Phase 2 visual direction at `98a5181`. Use the [gold waterfront](references/phase-2/gold1280.png) as the prototype lighting and skyline baseline. Device validation remains separate.
+
+- D07 — Prioritize continuous native scroll through the city after user feedback on Leonov Care. Set aside the static supporting layouts and pause the previous phase order until the two-district journey has been reviewed.
