@@ -6,6 +6,7 @@ export function studio(
   portrait: HTMLImageElement,
   schedule: () => void,
   signal: AbortSignal,
+  elapsed: T.IUniform<number>,
 ) {
   const room = new T.Group();
   scene.add(room);
@@ -16,7 +17,7 @@ export function studio(
   const structure = new T.InstancedMesh(
     box,
     new T.MeshStandardMaterial({ roughness: 0.65 }),
-    300,
+    520,
   );
   const lights = new T.InstancedMesh(box, new T.MeshBasicMaterial(), 130);
   structure.count = lights.count = 0;
@@ -45,14 +46,29 @@ export function studio(
     oak = 0xab6742,
     gold = 0xffbd66;
   let seed = 421;
-  const wall = curtainWall(34, 42, false, () => {
-    seed = (seed * 16807) % 2147483647;
-    return seed / 2147483647;
-  });
+  const wall = curtainWall(
+    34,
+    42,
+    false,
+    () => {
+      seed = (seed * 16807) % 2147483647;
+      return seed / 2147483647;
+    },
+    elapsed,
+  );
   const tower = new T.Mesh(box, wall.material);
   tower.position.set(0, -4.55, 1);
   tower.scale.set(10, 9, 8);
   room.add(tower);
+  for (let i = 0; i < 11; i++) {
+    part(i - 5, -4.55, 5.02, 0.054, 8.94, 0.08, 0x849ab2);
+    for (const side of [-1, 1])
+      part(side * 5.02, -4.55, i * 0.8 - 3, 0.08, 8.94, 0.054, 0x849ab2);
+  }
+  for (const y of [-7, -4, -1]) {
+    part(0, y, 1, 10.18, 0.13, 8.18, metal);
+    part(0, y + 0.078, 1, 10.12, 0.025, 8.12, 0xffc783, true);
+  }
   part(0, -0.12, 1, 11, 0.24, 9, metal);
   part(0, -0.25, 1, 10.9, 0.04, 8.9, gold, true);
   part(0, 4.2, 1, 10.6, 0.24, 8.7, metal);
@@ -77,6 +93,60 @@ export function studio(
   part(0, 0.82, 0, 5.6, 0.12, 1.46, oak);
   part(0, 0.753, 0.715, 5.5, 0.018, 0.02, gold, true);
   for (const x of [-2.5, 2.5]) part(x, 0.4, 0, 0.12, 0.8, 1.25, metal);
+  part(0, 0.886, 0.36, 2.02, 0.009, 0.67, 0x162331);
+  for (let i = 0; i < 4; i++) {
+    part(
+      1.59,
+      0.94 + i * 0.105,
+      0.294,
+      0.65 - i * 0.045,
+      0.067,
+      0.012,
+      0xdac6a2,
+    );
+  }
+  // Ceramic cup, inset rim and handle on the lit side of the desk.
+  const porcelain = new T.MeshStandardMaterial({
+    color: 0xe9e0ca,
+    roughness: 0.27,
+  });
+  const cup = new T.Mesh(
+    new T.CylinderGeometry(0.118, 0.089, 0.235, 32),
+    porcelain,
+  );
+  cup.position.set(0.995, 1.002, 0.38);
+  room.add(cup);
+  const handle = new T.Mesh(
+    new T.TorusGeometry(0.065, 0.015, 8, 24),
+    porcelain,
+  );
+  handle.position.set(1.115, 1, 0.38);
+  room.add(handle);
+  const coffee = new T.Mesh(
+    new T.CircleGeometry(0.107, 32),
+    new T.MeshBasicMaterial({ color: 0x41231b }),
+  );
+  coffee.rotation.x = -Math.PI / 2;
+  coffee.position.set(0.995, 1.121, 0.38);
+  room.add(coffee);
+  for (const sign of [-1, 1]) {
+    part(3.74 * sign, 0.28, 1, 0.74, 0.56, 4.75, 0x243b46);
+    part(3.74 * sign, 0.565, 1, 0.78, 0.024, 4.8, gold, true);
+    for (let i = 0; i < 36; i++) {
+      const bend = Math.sin(i * 3.47);
+      part(
+        sign * 3.74 + bend * 0.16,
+        0.91 + 0.19 * Math.cos(i),
+        -1.24 + i * 0.13,
+        0.14,
+        0.95 + 0.35 * Math.cos(i),
+        0.18,
+        i % 2 ? 0x356254 : 0x497956,
+        false,
+        -bend * 0.43,
+      );
+    }
+  }
   part(0, 0.9, 0.42, 1.05, 0.05, 0.38, metal);
   for (let i = 0; i < 14; i++)
     for (let j = 0; j < 5; j++)
@@ -87,7 +157,7 @@ export function studio(
         0.06,
         0.023,
         0.052,
-        0xb0bec7,
+        i === 13 && j === 2 ? 0xff802e : 0xb0bec7,
       );
   for (let i = 0; i < 4; i++)
     part(

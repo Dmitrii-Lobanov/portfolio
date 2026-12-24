@@ -64,3 +64,69 @@ Production build, focused Biome checks and TypeScript passed. Checked Chrome at 
 Start at /en/digital-city#observatory or /ru/digital-city#observatory and scroll through the rooftop approach to #studio. The camera rises over the harbor and settles at the desk facing the skyline. The main screen samples the original transparent portrait in monochrome at its native proportions. The adjacent screen shows the illustrative event trace. About opens the localized biography. Overview retraces the route. Reduced motion and WebGL loss use the portrait in the document.
 
 Verified production build, TypeScript, focused Biome, Chrome desktop and emulated mobile layouts in both languages, reverse scrolling, keyboard and touch navigation, reduced motion at 320px, WebGL loss and four no-JS chapter links. Localized About routes returned HTTP 200. Physical phone performance and visual approval remain open.
+
+## Contact pullback
+
+Start at /en/digital-city#studio or /ru/digital-city#studio. The camera backs through the terrace opening and rises over the harbor. Bridge lighting strengthens with distance to keep the route readable. A third bridge links the observatory to the studio landing. Contact uses the existing email destination and returns to #harbor via Overview. Reduced motion switches to the stationary panorama behind About.
+
+Local production build, TypeScript and scoped Biome passed. Checked Chrome at 1280 and 390 CSS pixels in English and 1024 and 320 in Russian, including 320 reduced motion. Reviewed the panorama, forward and reverse frames, keyboard and emulated touch navigation, Overview return, mailto destination, WebGL loss and five no-JS chapter actions. No horizontal overflow observed. Physical device performance and visual approval remain open.
+
+## Journey polish
+
+Start at /en/digital-city or /ru/digital-city. Each leg now uses a sampled timing curve blending camera travel relative to subject distance with direction changes. Short ramps and holds settle the framing at each chapter, with no scroll capture. The turn leaving Kanban now follows the visible bridge bend.
+
+On narrow screens the scene uses the full canvas between chapters. At each stop the localized action row determines how much room to reserve above the subject. Incoming text fades into reading position. Short landscape screens place text alongside the scene. The mobile journey to Contact now takes about 11 viewport heights instead of 12.6.
+
+Production build, TypeScript, scoped Biome and whitespace checks passed. Local Chrome layout samples covered all stops and intermediate frames at 390 × 844, 320 × 640, 1280 × 760, 844 × 390 and 768 × 1024 across both locales, with reverse checks and no horizontal overflow. Also checked keyboard and emulated touch navigation to Contact, Overview return, 320 × 844 reduced motion, context loss and no-JS chapter actions. Layout sampling used reduced pixel density. Physical device smoothness and user review remain open.
+
+## Scroll response and link timing
+
+The native page remains scrollable. A critically damped camera position smooths wheel steps and drives the text and landmark markers together. Chapter links use a separate interruptible clock. In local Chrome, Explore the work changed from about 0.6 seconds to 2.6 seconds. Other forward links took 3.2–3.9 seconds. Overview retraced the full route in 8.5 seconds.
+
+Checked the production build at 1280 × 760 EN and 390 × 844 RU with emulated touch. Verified chapter destinations, interruption by wheel, reduced motion, desktop Back and wheel reversal. One forward 170px wheel step yielded 27 distinct projected tower positions in a browser animation callback sample. This measures interpolation, not GPU presentation or physical phone smoothness. TypeScript and focused Biome checks passed.
+
+## City detail
+
+Added a distant waterfront, tapered glass towers, planted campus terraces, bridge lamps and railings, observatory ribs and studio furnishings. Kept the camera path, travel timing and portrait intact.
+
+Reviewed the production preview at 1280 × 760 in English and 390 × 844 in Russian with mobile emulation. Physical phone performance and visual approval remain open.
+
+## Harbor life
+
+Added 18 cars following the three bridge curves, three cabin boats with wakes and staggered lighting along the waterfront. Idle animation targets 30 fps and stops for reduced motion, hidden tabs and an offscreen canvas.
+
+Chrome local development checks at 1280 × 760 EN and 390 × 844 RU confirmed changing idle frames, identical reduced-motion captures, keyboard and touch navigation to Tinkoff and fallback on WebGL context loss. Reviewed the opening and bridge approach. Physical device performance remains unverified.
+
+## Water motion
+
+The water shader uses the harbor clock for waves and reflection distortion. Each wake follows four samples of the stern path with foam and spreading ripples. The water surface remains planar.
+
+Checked the local preview in Chrome at 1280 × 760 EN and 390 × 844 RU. Verified changing idle frames, static reduced-motion captures, keyboard and touch navigation and WebGL loss fallback. Physical phone performance remains open.
+
+## Blue hour sky
+
+Two cloud layers drift over a warmer horizon. Stars fade through clouds and haze. The shader shares the harbor clock and scales the horizon gradient to the visible camera frame on phones.
+
+Checked the opening and Tinkoff in Chrome at 1280 × 760 EN and 390 × 844 RU. Keyboard and touch navigation, static reduced-motion captures, WebGL loss fallback, Biome, type checks and production build passed. Physical phone performance remains open.
+
+## City lighting
+
+Warm light spreads across facade panels using lower resolution samples of the window texture. Soft halos surround lamps and the spire. Small office suites fade independently while lower floors stay lit. Distance haze softens the far shore and the bases of distant towers.
+
+Compared Chrome captures of the opening and Tinkoff several seconds apart at 1280 × 760 EN and 390 × 844 RU. Verified keyboard and touch navigation, static reduced-motion captures and fallback after WebGL loss. Physical device performance remains open.
+
+## Promenades
+
+Tinkoff and Reliable Kanban have 68 walkers across three loops, tree canopies that move in a breeze, benches, bins and illuminated rails. The harbor clock controls walking and foliage.
+
+Reviewed the waterfronts and bridge approach in local Chrome at 1280 × 760 EN and 390 × 844 RU. Keyboard and touch navigation, reduced-motion captures, WebGL loss fallback, Biome, type checks and production build passed. Figures are small on mobile. Physical phone performance remains unverified.
+
+## Street-level pass
+
+The camera follows the promenade from over the water and rises above the bridge bend. Both chapter poses and the scroll distances stay fixed. Reviewed 11 positions on the route in local Chrome at 1280 × 760 EN and 390 × 844 RU. Keyboard and touch navigation reached Kanban in about 3.6 seconds. Production build passed. Physical phone testing remains open.
+
+## Observatory bridge pass
+
+Camera and gaze use samples of the traffic path between campus and the observatory. The camera looks ahead through the bends and lifts over the final turn to reveal the dome. Both chapter poses remain unchanged.
+
+Checked 11 positions in local Chrome at 1280 × 760 EN and 390 × 844 RU, plus sampled clearance along the bridge. Keyboard and touch travel reached the observatory in about 3.9 seconds. Interruption and reduced motion passed. Physical phone performance remains unverified.

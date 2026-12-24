@@ -3,6 +3,8 @@ import { Reflector } from "three/addons/objects/Reflector.js";
 import { district } from "./district";
 import { headland } from "./observatory";
 import { studio } from "./studio";
+import { cameraTiming } from "./timing";
+import { travel } from "./travel";
 
 function water() {
   return new Reflector(new T.PlaneGeometry(350, 350), {
@@ -15,6 +17,8 @@ function water() {
         color: { value: null },
         textureMatrix: { value: null },
         tDiffuse: { value: null },
+        elapsed: { value: 0 },
+        stern: { value: null },
       },
       vertexShader: `
  uniform mat4 textureMatrix;
@@ -27,6 +31,8 @@ function water() {
  }`,
       fragmentShader: `
  uniform sampler2D tDiffuse;
+ uniform float elapsed;
+ uniform vec2 stern[12];
  varying vec4 projected;
  varying vec3 world;
  float hash(vec2 p){return fract(sin(dot(mod(p,100.),vec2(12.9898,78.233)))*43758.5453);}
@@ -36,12 +42,42 @@ function water() {
  }
  void main(){
  vec2 uv=projected.xy/projected.w;
- // Orient the wavelets across the line of sight as the camera turns.
- vec2 axis=normalize(vec2(viewMatrix[0][2],viewMatrix[2][2]));
- vec2 p=vec2(dot(world.xz,vec2(axis.y,-axis.x)),dot(world.xz,axis));
- float wave=noise(p*vec2(.8,8.))*.65+noise(p*vec2(2.4,21.))*.35-.5;
- float nearWater=1.-smoothstep(32.,115.,distance(cameraPosition,world));
- uv+=vec2(.012,.115)*wave*nearWater;
+ // Wind stays anchored to the harbor as the camera travels.
+ vec2 p=world.xz;
+ float t=elapsed;
+ float swell=sin(dot(p,vec2(.82,1.52))-t*1.12)
+            +.48*sin(dot(p,vec2(-1.75,1.1))-t*.86);
+ vec2 drift=p+vec2(.09,-.14)*t;
+ float chop=noise(drift*vec2(1.3,5.6)+swell*.35)-.5;
+ float ripple=noise((p+vec2(-.12,.05)*t)*vec2(8.5,2.4)+chop)-.5;
+ float fine=noise(p*vec2(4.,17.)+vec2(.41,-.69)*t)-.5;
+ float nearWater=1.-smoothstep(32.,154.,distance(cameraPosition,world));
+ float wave=.09*swell+.49*chop+.29*ripple+.22*fine;
+ float foam=0.;
+ // Measure distance along the closest stretch of each boat's recent path.
+ for(int i=0;i<12;i+=4){
+   vec2 delta=p-stern[i];
+   if(dot(delta,delta)>64.)continue;
+   float best=100., along=0.;
+   for(int j=0;j<3;j++){
+     vec2 offset=p-stern[i+j], segment=stern[i+j+1]-stern[i+j];
+     float f=clamp(dot(offset,segment)/max(dot(segment,segment),.001),0.,1.);
+     vec2 side=offset-f*segment;
+     if(dot(side,side)<best){
+       best=dot(side,side);
+       along=2.*(float(j)+f);
+     }
+   }
+   float fade=smoothstep(0.,.28,along)*(1.-smoothstep(.65,5.95,along));
+   float width=sqrt(best);
+   float edge=width-(.35+.24*along)+.14*chop+.11*fine;
+   float crest=1.-smoothstep(.025,.19+.035*along,abs(edge));
+   float prop=(1.-smoothstep(.0,.32+.1*along,width))*(1.-smoothstep(.1,3.8,along));
+   float wash=noise(p*6.+vec2(.5,t*.62)+ripple);
+   foam+=fade*(crest*.53+prop*.65)*smoothstep(.12,.87,wash+.28*fine);
+   wave+=fade*.25*sin(edge*15.-1.8*t)*(1.-smoothstep(.1,.78,abs(edge)));
+ }
+ uv+=vec2(.012*(ripple+chop),.109*wave)*nearWater;
  // Vertical scatter softens reflected windows into broken light trails.
  vec3 reflection=vec3(0.);
  for(int i=-2;i<=2;i++){
@@ -51,7 +87,10 @@ function water() {
  // Amplify warm shore lights while keeping reflected sky subdued.
  float gold=max(0.,reflection.r-reflection.b);
  vec3 light=reflection*vec3(.84,.68,.44)+gold*vec3(1.65,.62,.075);
- gl_FragColor=vec4(base*(1.+wave*.35)+light*(.93+wave*1.55)*nearWater,1.);
+ float grazing=pow(1.-clamp(normalize(cameraPosition-world).y,0.,1.),4.);
+ vec3 sky=vec3(.014,.028,.05)*grazing;
+ vec3 surface=(base+sky)*(1.+wave*.62)+light*max(.15,.93+wave*1.55)*nearWater;
+ gl_FragColor=vec4(mix(surface,vec3(.46,.69,.8),foam),1.);
  #include <colorspace_fragment>
  }`,
     },
@@ -61,18 +100,19 @@ function water() {
 export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene();
-  const { dispose, dome } = district(scene);
+  const { dispose, dome, routeGlow, animate, backdrop, observatoryBridge } =
+    district(scene);
   const harbor = water();
+  const waterUniforms = (harbor.material as T.ShaderMaterial).uniforms;
   harbor.rotation.x = -Math.PI / 2;
   // Only architecture and route lights belong in the reflection target.
   const reflect = harbor.onBeforeRender;
   harbor.onBeforeRender = function (...args) {
-    const sky = scene.background;
-    scene.background = null;
+    backdrop.skyMesh.visible = false;
     try {
       reflect.apply(this, args);
     } finally {
-      scene.background = sky;
+      backdrop.skyMesh.visible = true;
     }
   };
   scene.add(harbor);
@@ -92,20 +132,40 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     [-18, 8, 27, 0, 5, 0],
     [-6, 7, 27, 0, 5.6, 0],
     [6, 6, 26, 0, 5.6, 0],
-    [15, 6, 18, 0, 5, 1],
-    [18, 6, 8, 2, 2, 7],
-    [13, 4.7, 6, 7, 1.8, 17],
-    [8, 3.7, 10, 6, 1.9, 30],
+  ];
+  // Descend outside the quay, track the promenade, then clear the lamps
+  // on the inside of the bridge bend before looking up toward campus.
+  const promenade = [
+    keys[keys.length - 2],
+    keys[keys.length - 1],
+    [12, 4.1, 18, 1, 2.8, 3],
+    [12, 2.3, 10.5, 4, 1.15, 6],
+    [10, 1.35, 7.3, 6.1, 0.78, 7.05],
+    [8, 1.38, 8.35, 4.5, 0.76, 8.4],
+    [6.95, 2.56, 10.2, 3.6, 1.28, 12.35],
+    [5.55, 2.99, 12.8, 6.85, 1.48, 18.2],
+    [3.1, 3.25, 13.9, 6.8, 1.75, 25],
     [-2, 5.4, 13, 5, 1.5, 36],
   ];
-  // Continue from the existing campus pose without changing the first spline.
+  // Follow the same centerline as traffic. Look through each bend so the
+  // next stretch of road stays in frame even when the user stops scrolling.
+  function bridgePose(progress: number, clearance: number) {
+    const eye = observatoryBridge.getPointAt(progress);
+    const aim = observatoryBridge.getPointAt(progress + 0.15);
+    return [eye.x, eye.y + clearance, eye.z, aim.x, aim.y + 0.35, aim.z];
+  }
   const approach = [
-    keys[keys.length - 1],
-    [-7, 6, 17, 5, 1.8, 36],
-    [-12, 7, 25, 3, 2, 35],
-    [-12, 8, 36, -6, 1.7, 30],
-    [-11, 7, 43, -18, 1.8, 36],
-    [-18, 5, 53, -24, 3, 36],
+    promenade[promenade.length - 1],
+    [-1, 4.4, 20, 3.5, 1.65, 34],
+    [-0.4, 3.25, 25.5, -2.6, 1.15, 31.7],
+    [-2.2, 2.65, 29.7, -6.5, 1.5, 31.25],
+    bridgePose(0.13, 1.15),
+    bridgePose(0.25, 0.91),
+    bridgePose(0.38, 0.93),
+    bridgePose(0.52, 1.06),
+    bridgePose(0.63, 1.45),
+    [-18.5, 4.05, 43.1, -23.2, 2.55, 40.1],
+    [-22, 5.3, 48, -25, 3.1, 36],
     [-31, 4.8, 56, headland.x, 3.55, headland.z],
   ];
   const abort = new AbortController();
@@ -113,7 +173,13 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   if (!portrait) throw new Error("Missing portrait");
   let visible = true,
     frame = 0;
-  const terrace = studio(scene, portrait, schedule, abort.signal);
+  const terrace = studio(
+    scene,
+    portrait,
+    schedule,
+    abort.signal,
+    backdrop.uniforms.elapsed,
+  );
   const flight = [
     approach[approach.length - 1],
     [-36, 7, 52, -25, 4, 35],
@@ -124,6 +190,16 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     [...terrace.point(0, 1.85, 3.8), ...terrace.point(0, 1.78, 0)],
   ];
 
+  // Back straight out through the terrace opening before gaining altitude.
+  const panorama = [
+    flight[flight.length - 1],
+    [...terrace.point(0, 1.95, 6.3), ...terrace.point(0, 1.74, 0)],
+    [...terrace.point(0, 2.4, 11), ...terrace.point(0, 1.7, 0)],
+    [-66, 17, 17, -44, 8, 5],
+    [-76, 25, 33, -36, 5, 10],
+    [-85, 32, 55, -24, 3, 16],
+    [-91, 36, 72, -21, 3, 17],
+  ];
   const curve = (i: number, poses = keys) =>
     new T.CatmullRomCurve3(
       poses.map((k) => new T.Vector3(k[i], k[i + 1], k[i + 2])),
@@ -133,80 +209,169 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     );
   const path = curve(0),
     gaze = curve(3),
+    waterfront = curve(0, promenade),
+    street = curve(3, promenade),
     orbit = curve(0, approach),
     destination = curve(3, approach),
     fly = curve(0, flight),
-    aim = curve(3, flight);
+    aim = curve(3, flight),
+    retreat = curve(0, panorama),
+    skyline = curve(3, panorama);
   const focus = new T.Vector3(),
     anchor = new T.Vector3();
 
-  function render() {
+  const timings = [
+    cameraTiming(path, gaze, 0, 0.8),
+    cameraTiming(waterfront, street),
+    cameraTiming(orbit, destination),
+    cameraTiming(fly, aim),
+    cameraTiming(retreat, skyline),
+  ];
+  const stacked = matchMedia("(max-aspect-ratio: 6/5), (max-width: 679px)");
+  const actions = stops.map((stop) =>
+    stop.querySelector<HTMLElement>(".city-next"),
+  );
+  const scrollPosition = travel(route, stops, motion, schedule, abort.signal);
+  // Idle animation skips layout and scroll work. Input still renders immediately.
+  let ambientFrame = 0,
+    lastDraw = 0,
+    seconds = 0;
+  function draw(now: number) {
+    if (!motion.matches && lastDraw)
+      seconds += Math.min(100, now - lastDraw) / 1000;
+    lastDraw = now;
+    waterUniforms.elapsed.value = seconds;
+    waterUniforms.stern.value = animate(seconds);
+    renderer.render(scene, camera);
+    if (!motion.matches && !ambientFrame)
+      ambientFrame = requestAnimationFrame(idle);
+  }
+  function idle(now: number) {
+    ambientFrame = 0;
+    if (!visible || document.hidden || motion.matches || frame) return;
+    if (now - lastDraw >= 32) draw(now);
+    else ambientFrame = requestAnimationFrame(idle);
+  }
+  function render(now: number) {
     frame = 0;
     if (!visible || document.hidden || !route) return;
-    const narrow =
-      canvas.clientWidth < 901 || canvas.clientWidth / innerHeight <= 1.2;
-    const y = -route.getBoundingClientRect().top;
-    const middle = stops[1].offsetTop;
-    const end = stops[2].offsetTop;
-    const progress = T.MathUtils.clamp(
-      y < middle
-        ? (0.4 * y) / middle
-        : 0.4 + (0.6 * (y - middle)) / (end - middle),
-      0,
-      1,
+    const narrow = stacked.matches;
+    const visual = scrollPosition(now);
+    const actual = Math.max(0, -route.getBoundingClientRect().top);
+    const y = Math.max(0, actual + visual - window.scrollY);
+    const offsets = stops.map((stop) => stop.offsetTop);
+    const reduced = motion.matches;
+    const fractions = timings.map((_, i) =>
+      T.MathUtils.clamp((y - offsets[i]) / (offsets[i + 1] - offsets[i]), 0, 1),
     );
-    const t = motion.matches ? 0 : progress;
-    const leg = motion.matches
-      ? 0
-      : T.MathUtils.clamp((y - end) / (stops[3].offsetTop - end), 0, 1);
-    const arrival = motion.matches
-      ? 0
-      : T.MathUtils.clamp(
-          (y - stops[3].offsetTop) / (stops[4].offsetTop - stops[3].offsetTop),
-          0,
-          1,
-        );
-    if (leg > 0.65 && portrait && portrait.loading === "lazy")
-      portrait.loading = "eager";
-    if (arrival > 0) {
+    const [opening, bank, campus, observatory, studioExit] = fractions;
+    const pass = reduced ? 0 : timings[1](bank);
+    const intro = reduced ? 0 : timings[0](opening);
+    const leg = reduced ? 0 : timings[2](campus);
+    const arrival = reduced ? 0 : timings[3](observatory);
+    if (leg > 0.65 && portrait?.loading === "lazy") portrait.loading = "eager";
+    // Cut behind the opaque About section when travel is disabled.
+    const pullback = reduced ? Number(y >= offsets[4]) : timings[4](studioExit);
+    const reveal = T.MathUtils.smoothstep(pullback, 0.24, 0.46);
+    const closing = T.MathUtils.smoothstep(pullback, 0.69, 1);
+    routeGlow.opacity =
+      0.36 + 0.49 * T.MathUtils.smoothstep(pullback, 0.44, 0.86);
+    if (pullback > 0) {
+      retreat.getPoint(pullback, camera.position);
+      skyline.getPoint(pullback, focus);
+    } else if (arrival > 0) {
       fly.getPoint(arrival, camera.position);
       aim.getPoint(arrival, focus);
     } else if (leg > 0) {
       destination.getPoint(leg, focus);
       orbit.getPoint(leg, camera.position);
+    } else if (bank > 0 && !reduced) {
+      street.getPoint(pass, focus);
+      waterfront.getPoint(pass, camera.position);
     } else {
-      gaze.getPoint(t, focus);
-      path.getPoint(t, camera.position);
+      gaze.getPoint(intro, focus);
+      path.getPoint(intro, camera.position);
     }
     const entering =
       T.MathUtils.smoothstep(arrival, 0.25, 0.5) -
       T.MathUtils.smoothstep(arrival, 0.74, 0.98);
     const crossing =
-      T.MathUtils.smoothstep(leg, 0.32, 0.5) -
-      T.MathUtils.smoothstep(leg, 0.7, 0.93);
+      T.MathUtils.smoothstep(leg, 0.12, 0.33) -
+      T.MathUtils.smoothstep(leg, 0.77, 0.96);
     dome(leg, labels[2].matches(":hover,:focus-visible"));
     const turn =
-      T.MathUtils.smoothstep(t, 0.55, 0.72) -
-      T.MathUtils.smoothstep(t, 0.82, 0.97);
-    const shift = narrow
+      T.MathUtils.smoothstep(pass, 0.25, 0.52) -
+      T.MathUtils.smoothstep(pass, 0.76, 0.97);
+    const travelShift = narrow
       ? 0
       : 0.19 +
         0.038 * T.MathUtils.smoothstep(leg, 0.72, 1) -
         0.15 * (turn + crossing + entering) -
         0.08 * T.MathUtils.smoothstep(arrival, 0.75, 1) -
-        0.025 * (1 - T.MathUtils.smoothstep(t, 0, 0.2));
+        0.025 * (1 - T.MathUtils.smoothstep(intro, 0, 0.4)) -
+        0.14 * reveal;
+    const shift = T.MathUtils.lerp(travelShift, narrow ? 0 : 0.19, closing);
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
+    // Make space for the actual localized copy at each stop. While
+    // travelling, open the viewport without resizing the WebGL buffer.
+    const bottoms = actions.map((action) =>
+      narrow && action ? action.offsetTop + action.offsetHeight : 0,
+    );
+    let space = 0,
+      reading = 0;
+    for (const [i, stop] of stops.entries()) {
+      const before = i === 0 ? 1 : fractions[i - 1];
+      const after = i === timings.length ? 0 : fractions[i];
+      // Clear the skyline before text appears, then retain clearance until it leaves.
+      const framing =
+        T.MathUtils.smoothstep(before, 0.66, 0.88) *
+        (1 - T.MathUtils.smoothstep(after, 0.29, 0.51));
+      const incoming = T.MathUtils.smoothstep(before, 0.855, 0.965);
+      const outgoing = T.MathUtils.smoothstep(after, 0.19, 0.31);
+      const opacity = reduced ? 1 : incoming * (1 - outgoing);
+      reading = reduced ? 1 : Math.max(reading, framing);
+      const delta = Math.max(0, offsets[i] - actual);
+      const lift =
+        reduced || !incoming ? 0 : Math.max(0, delta - 24 * (1 - incoming));
+      stop.style.setProperty("--lift", `${-lift}px`);
+      stop.style.setProperty("--copy", String(opacity));
+      stop.toggleAttribute("data-away", opacity < 0.05);
+      if (
+        !reduced ||
+        (y >= offsets[i] - 1 && y < (offsets[i + 1] ?? Infinity) - 1)
+      )
+        space = Math.max(
+          space,
+          (reduced ? 1 : framing) * Math.max(0.35 * h, bottoms[i] + 6),
+        );
+    }
+    const top = narrow ? Math.min(space, h * 0.74) : 0;
+    stage?.style.setProperty("--top", `${top}px`);
+    const viewHeight = h - top;
+    // Expand the visible sky and water instead of moving the camera
+    // backwards when the text clears on tall displays.
+    const filmHeight = narrow ? Math.min(viewHeight, w * 1.16) : viewHeight;
+    const aspect = w / filmHeight;
     camera.fov =
-      (narrow ? 49 : 39) + 7 * T.MathUtils.smoothstep(arrival, 0.68, 1);
+      (narrow ? 49 : 39) +
+      7 * T.MathUtils.smoothstep(Math.max(arrival, pullback), 0.68, 1) +
+      (narrow ? 0 : 3) * closing;
     camera.position
       .sub(focus)
-      .multiplyScalar(Math.max(1, (narrow ? 1 : 1.55) / camera.aspect))
+      .multiplyScalar(Math.max(1, (narrow ? 1 : 1.55) / aspect))
       .add(focus);
-    camera.setViewOffset(w, h, -shift * w, -0.055 * h, w, h);
+    camera.setViewOffset(
+      w,
+      filmHeight,
+      -shift * w,
+      filmHeight / 2 - top - 0.555 * viewHeight,
+      w,
+      h,
+    );
     camera.lookAt(focus);
     // Keep the far-shore lights on the waterline as the camera descends.
-    if (scene.background instanceof T.Texture) {
+    {
       camera.updateMatrixWorld();
       anchor.subVectors(focus, camera.position);
       const distance = Math.min(
@@ -220,35 +385,19 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       anchor.multiplyScalar(distance).add(camera.position);
       anchor.y = 0;
       anchor.project(camera);
-      scene.background.offset.y = (1 - anchor.y) * 0.5 - 0.48;
+      backdrop.uniforms.horizon.value = (anchor.y + 1) * 0.5;
+      backdrop.uniforms.viewport.value.set(w, h);
+      backdrop.uniforms.skyScale.value = h / filmHeight;
     }
-    const clear =
-      T.MathUtils.smoothstep(t, 0.61, 0.705) -
-      T.MathUtils.smoothstep(t, 0.85, 0.96);
     stage?.style.setProperty(
       "--shade",
-      String(1 - (clear + crossing + entering) * 0.88),
-    );
-    stops[1].toggleAttribute("data-away", t >= 0.705);
-    stops[1].style.setProperty(
-      "--copy",
-      String(1 - T.MathUtils.smoothstep(t, 0.61, 0.705)),
-    );
-    stops[2].toggleAttribute("data-away", leg >= 0.49);
-    stops[2].style.setProperty(
-      "--copy",
-      String(1 - T.MathUtils.smoothstep(leg, 0.31, 0.49)),
+      String(narrow ? 1 : 0.12 + 0.88 * reading),
     );
     stage?.style.setProperty(
       "--studio",
-      String(T.MathUtils.smoothstep(arrival, 0.78, 0.96)),
+      String(T.MathUtils.smoothstep(arrival, 0.78, 0.96) * (1 - reveal)),
     );
-    stops[3].toggleAttribute("data-away", arrival >= 0.46);
-    stops[3].style.setProperty(
-      "--copy",
-      String(1 - T.MathUtils.smoothstep(arrival, 0.26, 0.46)),
-    );
-    renderer.render(scene, camera);
+    draw(now);
     for (const [i, label] of labels.entries()) {
       if (i === 0) anchor.set(0.5, 13.63, -0.6);
       else if (i === 1) anchor.set(5, 4, 36);
@@ -257,19 +406,21 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       const x = ((anchor.x + 1) * w) / 2,
         y = ((1 - anchor.y) * h) / 2;
       label.hidden =
+        (reduced && y > h * 0.25) ||
+        pullback > 0 ||
         arrival > 0.23 ||
-        (t > 0.15 && !(i === 2 && leg > 0.9)) ||
+        (intro > 0.3 && !(i === 2 && leg > 0.9)) ||
         x < 45 ||
         x > w - (narrow ? 68 : 86) ||
-        y < (narrow ? 55 : 132);
-      const below = i === 2 && narrow && leg === 0;
+        y < (narrow ? top + 60 : h < 600 ? 120 : 132);
+      const below = i === 2 && (narrow || h < 600) && leg === 0;
       label.toggleAttribute("data-below", below);
       label.style.left = `${x}px`;
       label.style.top = `${below ? h - 54 : y}px`;
     }
     marker.style.opacity = String(
       1 -
-        T.MathUtils.smoothstep(t, 0.06, 0.16) +
+        T.MathUtils.smoothstep(intro, 0.12, 0.32) +
         T.MathUtils.smoothstep(leg, 0.9, 0.98),
     );
   }
@@ -284,8 +435,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       Math.min(window.devicePixelRatio, 1.5, Math.sqrt(1500000 / (w * h))),
     );
     renderer.setSize(w, h, false);
-    camera.aspect = w / h;
-    camera.updateProjectionMatrix();
+
     schedule();
   }
   const size = new ResizeObserver(resize);
@@ -306,13 +456,16 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   observer.observe(canvas);
   resize();
   return () => {
+    stage?.style.removeProperty("--top");
     stage?.style.removeProperty("--studio");
     stage?.style.removeProperty("--shade");
     for (const stop of stops) {
       stop.removeAttribute("data-away");
+      stop.style.removeProperty("--lift");
       stop.style.removeProperty("--copy");
     }
     abort.abort();
+    cancelAnimationFrame(ambientFrame);
     cancelAnimationFrame(frame);
     observer.disconnect();
     size.disconnect();

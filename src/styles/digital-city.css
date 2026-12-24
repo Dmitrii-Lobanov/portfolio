@@ -79,10 +79,10 @@ body:has(.digital-city) .site-header nav:after {
   min-height: 180svh;
   scroll-margin-top: -90px;
 }
-.digital-city :is(#tinkoff, #kanban, #observatory) {
+.digital-city :is(#tinkoff, #kanban, #observatory, #studio) {
   min-height: 270svh;
 }
-.digital-city #studio {
+.digital-city #contact {
   min-height: 100svh;
 }
 .digital-city section > div {
@@ -139,22 +139,23 @@ body:has(.digital-city) .site-header nav:after {
   outline: 3px solid #78edff;
   outline-offset: 5px;
 }
-@media (max-width: 900px), (max-aspect-ratio: 6 / 5) {
+@media (max-width: 679px), (max-aspect-ratio: 6 / 5) {
   .city-stage {
     display: flex;
     align-items: flex-end;
     background:
       #04162a url("/digital-city.svg") center bottom / 100% auto no-repeat;
   }
-  .city-stage canvas {
-    height: 51%;
-  }
   .city-stage:after {
-    background: linear-gradient(#04162a 49%, transparent 62%);
+    background: linear-gradient(
+      to bottom,
+      #04162a var(--top, 49%),
+      transparent calc(var(--top, 49%) + 9svh)
+    );
   }
   .digital-city section > div {
     width: 100%;
-    padding: 90px 6vw 44svh;
+    padding: 84px 6vw 0;
     align-content: start;
   }
   .digital-city :is(h1, h2) {
@@ -169,27 +170,20 @@ body:has(.digital-city) .site-header nav:after {
     line-height: 1.4;
     max-width: 48ch;
   }
-  .digital-city section a {
-    margin: 14px 14px 0 0;
-    font-size: 14px;
-  }
   .city-marker a {
     font-size: 10px;
     padding: 4px 6px;
   }
   .city-marker {
     position: absolute;
-    inset: 49% 0 0;
+    inset: 0;
   }
 }
 @media (prefers-reduced-motion: reduce) {
   html:has(.digital-city) {
     scroll-behavior: auto;
   }
-  .digital-city section,
-  .digital-city :is(#tinkoff, #kanban, #observatory) {
-    min-height: 100svh;
-  }
+
   .digital-city section > div {
     position: relative;
   }
@@ -197,15 +191,14 @@ body:has(.digital-city) .site-header nav:after {
 .city-stage:after {
   opacity: var(--shade, 1);
 }
-.digital-city :is(#tinkoff, #kanban, #observatory) > div:not(:focus-within) {
+.digital-city section > div:not(:has(:focus-visible)) {
   opacity: var(--copy, 1);
+  translate: 0 var(--lift, 0);
 }
-.digital-city
-  :is(#tinkoff, #kanban, #observatory)[data-away]
-  > div:not(:focus-within) {
+.digital-city section[data-away] > div:not(:has(:focus-visible)) {
   pointer-events: none;
 }
-@media (min-width: 901px) and (aspect-ratio > 6 / 5) {
+@media (min-width: 680px) and (aspect-ratio > 6 / 5) {
   .digital-city section > div {
     width: 40vw;
   }
@@ -226,17 +219,14 @@ body:has(.digital-city) .site-header nav:after {
 .city-marker a:hover {
   color: #ffb36b;
 }
-@media (max-width: 900px), (max-aspect-ratio: 6 / 5) {
+@media (max-width: 679px), (max-aspect-ratio: 6 / 5) {
   .digital-city section > div {
     pointer-events: none;
   }
   .digital-city section a {
     pointer-events: auto;
   }
-  .digital-city
-    :is(#tinkoff, #kanban, #observatory)[data-away]
-    > div:not(:focus-within)
-    a {
+  .digital-city section[data-away] > div:not(:has(:focus-visible)) a {
     pointer-events: none;
   }
 }
@@ -269,12 +259,12 @@ body:has(.digital-city) .site-header nav:after {
     opacity: 0;
   }
 }
-@media (max-width: 900px), (max-aspect-ratio: 6 / 5) {
+@media (max-width: 679px), (max-aspect-ratio: 6 / 5) {
   .digital-city #studio > div {
-    padding-bottom: 42svh;
+    padding-bottom: 0;
   }
 }
-@media (min-width: 901px) and (aspect-ratio > 6 / 5) {
+@media (min-width: 680px) and (aspect-ratio > 6 / 5) {
   .city-stage:before {
     content: "";
     position: absolute;
@@ -291,5 +281,78 @@ body:has(.digital-city) .site-header nav:after {
   }
   .digital-city #studio > div {
     padding-bottom: 36px;
+  }
+}
+
+@media (max-width: 679px), (max-aspect-ratio: 6 / 5) {
+  .digital-city section a {
+    font-size: clamp(12px, 3.55vw, 15px);
+    gap: 7px;
+    margin: 12px 12px 0 0;
+  }
+  .digital-city section .city-next {
+    margin-right: 0;
+  }
+  .digital-city .button-tactile {
+    padding: 10px 12px;
+  }
+  .digital-city :is(#tinkoff, #kanban, #observatory, #studio) {
+    min-height: 235svh;
+  }
+  .digital-city #harbor {
+    min-height: 165svh;
+  }
+  .city-stage:not([data-ready="true"]) ~ section > div {
+    padding-bottom: 43svh;
+  }
+}
+@media (max-width: 379px), (max-width: 679px) and (max-height: 720px) {
+  .digital-city section > div {
+    padding: 74px 5vw 0;
+  }
+  .digital-city :is(h1, h2) {
+    margin: 10px 0;
+  }
+  .digital-city section p:nth-child(3) {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .digital-city section a {
+    margin-top: 7px;
+  }
+}
+@media (min-width: 680px) and (aspect-ratio > 6 / 5) and (max-height: 580px) {
+  .city-marker a {
+    font-size: 11px;
+    padding: 4px 7px;
+  }
+  .digital-city section > div {
+    width: 45vw;
+    padding: 77px 0 14px 4vw;
+  }
+  .digital-city :is(h1, h2) {
+    margin: 9px 0;
+    font-size: min(4vw, 8svh);
+  }
+  .digital-city h1 {
+    font-size: 10svh;
+  }
+  .digital-city section p:nth-child(3) {
+    font-size: 14px;
+    line-height: 1.35;
+  }
+  .digital-city section a {
+    font-size: 12px;
+    margin: 10px 12px 0 0;
+    gap: 6px;
+    min-height: 44px;
+  }
+  .digital-city .button-tactile {
+    padding: 10px 12px;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .digital-city :is(#harbor, #tinkoff, #kanban, #observatory, #studio) {
+    min-height: 100svh;
   }
 }

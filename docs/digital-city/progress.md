@@ -2,7 +2,7 @@
 
 Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#scroll-journey) ready for interactive review on /en/digital-city and /ru/digital-city. The approved Phase 2 skyline remains the visual baseline. Static 1.4 studies set aside. No homepage change, push or deployment.
 
-**Next task** — Await hands-on review of the [rooftop studio](milestones/02-waterfront.md#rooftop-studio). Revisit the roadmap after review. Physical phone validation remains open.
+**Next task** — Await hands-on review of the [observatory bridge pass](milestones/02-waterfront.md#observatory-bridge-pass). Revisit the roadmap after review. Physical phone validation remains open.
 
 ## Journal
 
@@ -19,3 +19,14 @@ Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#s
 - Scroll journey — Native scroll and two districts in one scene. Local production preview checked in both languages.
 - Observatory extension — Third island, bridge, sliding dome panels and telescope added. Interactive review pending.
 - About extension — Camera enters the rooftop studio from the observatory. Review pending.
+- Contact extension — Pullback reveals all four stops and their illuminated bridges. Awaiting interactive review.
+- Journey polish — Camera pacing and bilingual mobile framing revised. Full interactive review pending.
+- Scroll response — Smoothed wheel steps and slowed in-page chapter links. Awaiting hands-on review.
+- City detail — Revised architecture, shoreline and lighting throughout the journey. Local review pending.
+- Harbor life — Two-way traffic, boats and lighting ready for local review.
+- Water motion — Wind ripples, moving reflections and curved wakes ready for local review.
+- Blue hour sky — Moving clouds, stars and mobile framing ready for local review.
+- City lighting — Selective bloom, changing office windows and distance haze ready for local review.
+- Promenades — Walkers, swaying canopies and street furniture ready for local review.
+- Street-level pass — Lower camera from Tinkoff to Reliable Kanban ready for local review.
+- Observatory bridge pass — Traffic-level crossing from Reliable Kanban ready for local review.

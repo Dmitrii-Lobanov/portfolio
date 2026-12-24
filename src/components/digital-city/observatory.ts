@@ -69,6 +69,10 @@ export function observatory(
   cylinder(site, 3.96, 3.65, 0.18, stone);
   cylinder(site, 4.05, 3.58, 0.055, amber);
 
+  cylinder(site, 3.98, 3.94, 0.075, steel);
+  cylinder(site, 3.17, 4.51, 0.045, steel);
+  cylinder(site, 2.14, 4.64, 0.045, ivory);
+  cylinder(site, 1.88, 4.95, 0.09, steel);
   const transform = new T.Object3D();
   const columns = new T.InstancedMesh(new T.BoxGeometry(), stone, 72);
   const rock = new T.InstancedMesh(new T.IcosahedronGeometry(1, 0), stone, 144);
@@ -102,10 +106,12 @@ export function observatory(
     84,
   );
   site.add(shrubs);
+  shrubs.count = 0;
   for (let i = 0; i < 84; i++) {
     const angle = 0.29 + i * 0.068;
     const r = 5.28 + random() * 0.46;
     const scale = 0.1 + random() * 0.27;
+    if (Math.abs(angle - 4.71) < 0.2) continue;
     transform.position.set(
       Math.sin(angle) * r,
       1.8 + scale * 0.52,
@@ -113,14 +119,14 @@ export function observatory(
     );
     transform.scale.set(scale, scale * 1.35, scale);
     transform.updateMatrix();
-    shrubs.setMatrixAt(i, transform.matrix);
+    shrubs.setMatrixAt(shrubs.count++, transform.matrix);
   }
   // Glass panels slide under the adjacent shell on a concentric track.
   const glass = new T.MeshPhongMaterial({
     color: 0x3e84bb,
     specular: 0xb4e4ff,
     transparent: true,
-    opacity: 0.44,
+    opacity: 0.36,
     depthWrite: false,
     side: T.DoubleSide,
   });
@@ -156,6 +162,24 @@ export function observatory(
   crown.add(ribs);
   for (let i = 0; i < 17; i++)
     ribs.setMatrixAt(i, new T.Matrix4().makeRotationY(halfSlot * (i + 1)));
+  // Latitude rails stop at the telescope slot.
+  for (const pitch of [0.26, 0.54, 0.82, 1.1, 1.36]) {
+    const rail = new T.Mesh(
+      new T.TorusGeometry(
+        3.52 * Math.cos(pitch),
+        0.022,
+        5,
+        72,
+        2 * (Math.PI - halfSlot),
+      ),
+      steel,
+    );
+    rail.rotation.order = "YXZ";
+    rail.rotation.x = -Math.PI / 2;
+    rail.rotation.y = halfSlot;
+    rail.position.y = 3.52 * Math.sin(pitch);
+    crown.add(rail);
+  }
   cylinder(crown, 3.52, 0.19, 0.09, ivory);
   glints.push(headland.x, 7.66, headland.z);
   cylinder(crown, 0.45, 0.57, 0.9, steel, 0.95);
@@ -167,6 +191,8 @@ export function observatory(
   cylinder(telescope, -0.96, 0.21, 0.46, stone);
   for (const y of [-0.56, 0.12, 1.95, 2.65])
     cylinder(telescope, y, 0.36, 0.085, ivory);
+  for (const y of [2.22, 2.34, 2.46])
+    cylinder(telescope, y, 0.344, 0.05, stone);
   cylinder(telescope, 2.79, 0.38, 0.2, stone);
   cylinder(
     telescope,

@@ -3,7 +3,9 @@ import Image from "next/image";
 import Link from "next/link";
 import { Waterfront } from "@/components/digital-city/waterfront";
 import { copyByLocale } from "@/content/about-copy";
+import { copyByLocale as contactCopy } from "@/content/contact-copy";
 import { heroCopy, homeSectionCopy } from "@/content/home";
+import { externalLinks } from "@/content/portfolio";
 
 export const metadata = {
   title: "Digital City · Dmitrii Lobanov",
@@ -16,6 +18,7 @@ export default async function DigitalCity() {
   const intro = heroCopy[locale];
   const ru = locale === "ru";
   const about = copyByLocale[locale];
+  const contact = contactCopy[locale];
   const chapters = [
     {
       id: "tinkoff",
@@ -50,14 +53,14 @@ export default async function DigitalCity() {
         action: ru ? "Подробнее обо мне" : "More about me",
       },
       href: "about",
-      next: "#harbor",
-      label: ru ? "К началу" : "Overview",
+      next: "#contact",
+      label: intro.contact,
     },
   ];
   return (
     <main className="digital-city">
       <Waterfront locale={locale} />
-      <section id="harbor">
+      <section tabIndex={-1} id="harbor">
         <div>
           <p>{intro.role}</p>
           <h1>
@@ -72,7 +75,7 @@ export default async function DigitalCity() {
         </div>
       </section>
       {chapters.map(({ id, copy, href, next, label }) => (
-        <section key={id} id={id}>
+        <section tabIndex={-1} key={id} id={id}>
           <div>
             <p>{copy.kicker}</p>
             <h2>{copy.title.replace("300 000+", "300\u00a0000+")}</h2>
@@ -95,12 +98,24 @@ export default async function DigitalCity() {
               {copy.action} <span aria-hidden="true">↗</span>
             </Link>
             <a className="city-next" href={next}>
-              {label}{" "}
-              <span aria-hidden="true">{next === "#harbor" ? "↑" : "↓"}</span>
+              {label} <span aria-hidden="true">↓</span>
             </a>
           </div>
         </section>
       ))}
+      <section tabIndex={-1} id="contact">
+        <div>
+          <p>{contact.eyebrow}</p>
+          <h2>{contact.heading}</h2>
+          <p>{homeSectionCopy.contact[locale].description}</p>
+          <a className="button-tactile" href={externalLinks.email}>
+            {contact.email} <span aria-hidden="true">↗</span>
+          </a>
+          <a className="city-next" href="#harbor">
+            {ru ? "К началу" : "Overview"} <span aria-hidden="true">↑</span>
+          </a>
+        </div>
+      </section>
     </main>
   );
 }
