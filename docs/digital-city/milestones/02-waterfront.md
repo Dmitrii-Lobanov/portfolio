@@ -58,3 +58,9 @@ Checked the local production build in Chrome at 1280 and 390 CSS pixels in Engli
 Start at /en/digital-city#kanban or /ru/digital-city#kanban and scroll down. A second spline begins at the original campus pose, rounds the west exit and follows the bridge to a rocky headland. Scroll opens two glass panels and lifts the telescope. Reverse to return to the same campus pose. Marker 03 and the text action open the localized investigation series. Overview returns to the harbor.
 
 Production build, focused Biome checks and TypeScript passed. Checked Chrome at 1280 and 390 in English and 1024 and 320 in Russian, including 320 reduced motion. Reviewed approach and return frames, corrected overlapping mobile labels, checked keyboard activation from Kanban, emulated touch, context loss, no-JS links and both localized series routes. The arrival marker opened the English index. Reduced motion retains the fixed overview. The fallback SVG remains the original waterfront with accessible text links. Physical phone performance and interactive approval are pending.
+
+## Rooftop studio
+
+Start at /en/digital-city#observatory or /ru/digital-city#observatory and scroll through the rooftop approach to #studio. The camera rises over the harbor and settles at the desk facing the skyline. The main screen samples the original transparent portrait in monochrome at its native proportions. The adjacent screen shows the illustrative event trace. About opens the localized biography. Overview retraces the route. Reduced motion and WebGL loss use the portrait in the document.
+
+Verified production build, TypeScript, focused Biome, Chrome desktop and emulated mobile layouts in both languages, reverse scrolling, keyboard and touch navigation, reduced motion at 320px, WebGL loss and four no-JS chapter links. Localized About routes returned HTTP 200. Physical phone performance and visual approval remain open.

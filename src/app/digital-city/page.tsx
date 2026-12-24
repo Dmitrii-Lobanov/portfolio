@@ -1,6 +1,8 @@
 import { headers } from "next/headers";
+import Image from "next/image";
 import Link from "next/link";
 import { Waterfront } from "@/components/digital-city/waterfront";
+import { copyByLocale } from "@/content/about-copy";
 import { heroCopy, homeSectionCopy } from "@/content/home";
 
 export const metadata = {
@@ -13,6 +15,7 @@ export default async function DigitalCity() {
     (await headers()).get("x-portfolio-locale") === "ru" ? "ru" : "en";
   const intro = heroCopy[locale];
   const ru = locale === "ru";
+  const about = copyByLocale[locale];
   const chapters = [
     {
       id: "tinkoff",
@@ -35,6 +38,18 @@ export default async function DigitalCity() {
         kicker: "03 / Edge Case Inc.",
       },
       href: "thinking/edge-case-inc",
+      next: "#studio",
+      label: ru ? "Обо мне" : "About me",
+    },
+    {
+      id: "studio",
+      copy: {
+        kicker: about.eyebrow,
+        title: about.name,
+        description: about.intro,
+        action: ru ? "Подробнее обо мне" : "More about me",
+      },
+      href: "about",
       next: "#harbor",
       label: ru ? "К началу" : "Overview",
     },
@@ -62,6 +77,16 @@ export default async function DigitalCity() {
             <p>{copy.kicker}</p>
             <h2>{copy.title.replace("300 000+", "300\u00a0000+")}</h2>
             <p>{copy.description}</p>
+            {id === "studio" && (
+              <Image
+                className="studio-portrait"
+                src="/my-photo-no-bg-amazed.png"
+                width={1129}
+                height={944}
+                alt={about.name}
+                unoptimized
+              />
+            )}
             <Link
               prefetch={false}
               className="button-tactile"

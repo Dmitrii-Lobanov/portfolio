@@ -2,6 +2,7 @@ import * as T from "three";
 import { Reflector } from "three/addons/objects/Reflector.js";
 import { district } from "./district";
 import { headland } from "./observatory";
+import { studio } from "./studio";
 
 function water() {
   return new Reflector(new T.PlaneGeometry(350, 350), {
@@ -107,6 +108,22 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     [-18, 5, 53, -24, 3, 36],
     [-31, 4.8, 56, headland.x, 3.55, headland.z],
   ];
+  const abort = new AbortController();
+  const portrait = route.querySelector<HTMLImageElement>(".studio-portrait");
+  if (!portrait) throw new Error("Missing portrait");
+  let visible = true,
+    frame = 0;
+  const terrace = studio(scene, portrait, schedule, abort.signal);
+  const flight = [
+    approach[approach.length - 1],
+    [-36, 7, 52, -25, 4, 35],
+    [-46, 11, 44, -25, 4, 34],
+    [-56, 14, 29, -39, 6, 12],
+    [-59, 12, 12, ...terrace.point(0, 1.8, 1)],
+    [...terrace.point(0, 2.2, 9), ...terrace.point(0, 1.7, 0)],
+    [...terrace.point(0, 1.85, 3.8), ...terrace.point(0, 1.78, 0)],
+  ];
+
   const curve = (i: number, poses = keys) =>
     new T.CatmullRomCurve3(
       poses.map((k) => new T.Vector3(k[i], k[i + 1], k[i + 2])),
@@ -117,11 +134,12 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   const path = curve(0),
     gaze = curve(3),
     orbit = curve(0, approach),
-    destination = curve(3, approach);
+    destination = curve(3, approach),
+    fly = curve(0, flight),
+    aim = curve(3, flight);
   const focus = new T.Vector3(),
     anchor = new T.Vector3();
-  let visible = true,
-    frame = 0;
+
   function render() {
     frame = 0;
     if (!visible || document.hidden || !route) return;
@@ -141,13 +159,28 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     const leg = motion.matches
       ? 0
       : T.MathUtils.clamp((y - end) / (stops[3].offsetTop - end), 0, 1);
-    if (leg > 0) {
+    const arrival = motion.matches
+      ? 0
+      : T.MathUtils.clamp(
+          (y - stops[3].offsetTop) / (stops[4].offsetTop - stops[3].offsetTop),
+          0,
+          1,
+        );
+    if (leg > 0.65 && portrait && portrait.loading === "lazy")
+      portrait.loading = "eager";
+    if (arrival > 0) {
+      fly.getPoint(arrival, camera.position);
+      aim.getPoint(arrival, focus);
+    } else if (leg > 0) {
       destination.getPoint(leg, focus);
       orbit.getPoint(leg, camera.position);
     } else {
       gaze.getPoint(t, focus);
       path.getPoint(t, camera.position);
     }
+    const entering =
+      T.MathUtils.smoothstep(arrival, 0.25, 0.5) -
+      T.MathUtils.smoothstep(arrival, 0.74, 0.98);
     const crossing =
       T.MathUtils.smoothstep(leg, 0.32, 0.5) -
       T.MathUtils.smoothstep(leg, 0.7, 0.93);
@@ -159,11 +192,13 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       ? 0
       : 0.19 +
         0.038 * T.MathUtils.smoothstep(leg, 0.72, 1) -
-        0.15 * (turn + crossing) -
+        0.15 * (turn + crossing + entering) -
+        0.08 * T.MathUtils.smoothstep(arrival, 0.75, 1) -
         0.025 * (1 - T.MathUtils.smoothstep(t, 0, 0.2));
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
-    camera.fov = narrow ? 49 : 39;
+    camera.fov =
+      (narrow ? 49 : 39) + 7 * T.MathUtils.smoothstep(arrival, 0.68, 1);
     camera.position
       .sub(focus)
       .multiplyScalar(Math.max(1, (narrow ? 1 : 1.55) / camera.aspect))
@@ -190,7 +225,10 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     const clear =
       T.MathUtils.smoothstep(t, 0.61, 0.705) -
       T.MathUtils.smoothstep(t, 0.85, 0.96);
-    stage?.style.setProperty("--shade", String(1 - (clear + crossing) * 0.88));
+    stage?.style.setProperty(
+      "--shade",
+      String(1 - (clear + crossing + entering) * 0.88),
+    );
     stops[1].toggleAttribute("data-away", t >= 0.705);
     stops[1].style.setProperty(
       "--copy",
@@ -201,6 +239,15 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       "--copy",
       String(1 - T.MathUtils.smoothstep(leg, 0.31, 0.49)),
     );
+    stage?.style.setProperty(
+      "--studio",
+      String(T.MathUtils.smoothstep(arrival, 0.78, 0.96)),
+    );
+    stops[3].toggleAttribute("data-away", arrival >= 0.46);
+    stops[3].style.setProperty(
+      "--copy",
+      String(1 - T.MathUtils.smoothstep(arrival, 0.26, 0.46)),
+    );
     renderer.render(scene, camera);
     for (const [i, label] of labels.entries()) {
       if (i === 0) anchor.set(0.5, 13.63, -0.6);
@@ -210,6 +257,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
       const x = ((anchor.x + 1) * w) / 2,
         y = ((1 - anchor.y) * h) / 2;
       label.hidden =
+        arrival > 0.23 ||
         (t > 0.15 && !(i === 2 && leg > 0.9)) ||
         x < 45 ||
         x > w - (narrow ? 68 : 86) ||
@@ -245,7 +293,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     visible = entry.isIntersecting;
     schedule();
   });
-  const abort = new AbortController();
+
   const opts = { signal: abort.signal };
   for (const event of ["pointerenter", "pointerleave", "focus", "blur"])
     labels[2].addEventListener(event, schedule, opts);
@@ -258,6 +306,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   observer.observe(canvas);
   resize();
   return () => {
+    stage?.style.removeProperty("--studio");
     stage?.style.removeProperty("--shade");
     for (const stop of stops) {
       stop.removeAttribute("data-away");
@@ -267,6 +316,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     cancelAnimationFrame(frame);
     observer.disconnect();
     size.disconnect();
+    terrace.dispose();
     dispose();
     harbor.dispose();
     scene.traverse((item) => {
