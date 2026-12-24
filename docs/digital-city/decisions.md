@@ -9,3 +9,5 @@ Open proposals include renderer, asset pipeline, optional drag controls, additio
 - D04 — After the three district studies, test the waterfront in Next.js before investing in supporting page designs. Resume 1.4 and 1.5 after feasibility testing. The single-release policy remains in effect.
 
 - D05 — Use Three.js directly on the prototype route for explicit on-demand rendering and resource disposal. Keep React responsible for navigation and accessible controls. Reassess after device testing.
+
+- D06 — User approved the Phase 2 visual direction at `98a5181`. Use the [gold waterfront](references/phase-2/gold1280.png) as the prototype lighting and skyline baseline. Device validation remains separate.

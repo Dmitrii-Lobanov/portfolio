@@ -42,3 +42,5 @@ Review remains open. The repeated building shapes, angular foliage and simplifie
 Compare [desktop](../references/phase-2/gold1280.png) and [mobile](../references/phase-2/gold390.png) with [Tinkoff](../references/explorations/tinkoff.png). Darker glass and denser office floors frame a narrower stepped tower with a longer visible spire. The surrounding roofs vary in height. Blurred ridges and warmer reflection highlights separate the skyline from the harbor. The glass still approximates sky reflections and the shoreline remains stylized.
 
 Same local Chrome production harness, three fresh loads each. Desktop transferred 372 KiB with LCP 260/60/60 ms. Mobile transferred 367 KiB with LCP 64/72/96 ms. No layout shift or horizontal overflow observed. Both locales, keyboard, drag, emulated touch, 320 px reduced motion, context loss and no-JS link passed. Build, TypeScript and focused Biome checks passed. Visual approval and physical phone GPU checks remain open.
+
+**Review outcome** — Visual direction approved by the user at `98a5181`. Physical phone checks remain open.
