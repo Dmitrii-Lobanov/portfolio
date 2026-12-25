@@ -138,6 +138,7 @@ export function twilight(random: () => number) {
   });
   const skyMesh = new T.Mesh(new T.PlaneGeometry(2, 2), material);
   skyMesh.frustumCulled = false;
-  skyMesh.renderOrder = -10;
+  // Draw at far depth after opaque geometry to skip covered sky fragments.
+  skyMesh.renderOrder = 10;
   return { skyMesh, uniforms, map, grain };
 }

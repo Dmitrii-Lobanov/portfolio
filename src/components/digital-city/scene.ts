@@ -6,10 +6,10 @@ import { studio } from "./studio";
 import { cameraTiming } from "./timing";
 import { travel } from "./travel";
 
-function water() {
+function water(size: number) {
   return new Reflector(new T.PlaneGeometry(350, 350), {
-    textureWidth: 512,
-    textureHeight: 512,
+    textureWidth: size,
+    textureHeight: size,
     multisample: 0,
     shader: {
       name: "Harbor",
@@ -109,12 +109,18 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     observatoryBridge,
     studioBridge,
   } = district(scene);
-  const harbor = water();
+  const stacked = matchMedia("(max-aspect-ratio: 6/5), (max-width: 679px)");
+  const harbor = water(stacked.matches ? 384 : 512);
   const waterUniforms = (harbor.material as T.ShaderMaterial).uniforms;
   harbor.rotation.x = -Math.PI / 2;
   // Only architecture and route lights belong in the reflection target.
+  // Reuse the reflection between idle mobile frames. Every camera move
+  // still gets a fresh projection, including the first frame after resize.
+  let reuseReflection = false,
+    lastReflection = -Infinity;
   const reflect = harbor.onBeforeRender;
   harbor.onBeforeRender = function (...args) {
+    if (reuseReflection) return;
     backdrop.skyMesh.visible = false;
     try {
       reflect.apply(this, args);
@@ -193,9 +199,9 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   );
   const flight = [
     approach[approach.length - 1],
-    [-32, 4.35, 48, -26, 3.2, 35],
-    [-32.2, 3.85, 41, -30, 2.2, 35],
-    [-32, 3.45, 37, -35.8, 2.14, 34.4],
+    [-32, 4.35, 48, -27.8, 3.2, 35],
+    [-31.9, 3.85, 41, -32.9, 2.2, 34.6],
+    [-32.25, 3.45, 37, -36.1, 2.14, 33.65],
     bridgePose(studioBridge, 0.16, 1.14),
     bridgePose(studioBridge, 0.27, 0.96),
     bridgePose(studioBridge, 0.4, 0.92),
@@ -254,7 +260,6 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     cameraTiming(fly, aim),
     cameraTiming(retreat, skyline),
   ];
-  const stacked = matchMedia("(max-aspect-ratio: 6/5), (max-width: 679px)");
   const actions = stops.map((stop) =>
     stop.querySelector<HTMLElement>(".city-next"),
   );
@@ -263,7 +268,10 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   let ambientFrame = 0,
     lastDraw = 0,
     seconds = 0;
-  function draw(now: number) {
+  function draw(now: number, stationary = false) {
+    reuseReflection =
+      stationary && stacked.matches && now - lastReflection < 62;
+    if (!reuseReflection) lastReflection = now;
     if (!motion.matches && lastDraw)
       seconds += Math.min(100, now - lastDraw) / 1000;
     lastDraw = now;
@@ -276,7 +284,7 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
   function idle(now: number) {
     ambientFrame = 0;
     if (!visible || document.hidden || motion.matches || frame) return;
-    if (now - lastDraw >= 32) draw(now);
+    if (now - lastDraw >= 32) draw(now, true);
     else ambientFrame = requestAnimationFrame(idle);
   }
   function render(now: number) {
@@ -376,6 +384,9 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     const top = narrow ? Math.min(space, h * 0.74) : 0;
     stage?.style.setProperty("--top", `${top}px`);
     const viewHeight = h - top;
+    // The mobile gradient is fully opaque above the copy boundary.
+    renderer.setScissorTest(top > 0);
+    if (top > 0) renderer.setScissor(0, 0, w, Math.ceil(viewHeight) + 1);
     // Expand the visible sky and water instead of moving the camera
     // backwards when the text clears on tall displays.
     const filmHeight = narrow ? Math.min(viewHeight, w * 1.16) : viewHeight;
@@ -458,8 +469,15 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
     const w = canvas.clientWidth,
       h = canvas.clientHeight;
     if (!w || !h) return;
+    const mobile = stacked.matches;
+    const resolution = mobile ? 384 : 512;
+    harbor.getRenderTarget().setSize(resolution, resolution);
     renderer.setPixelRatio(
-      Math.min(window.devicePixelRatio, 1.5, Math.sqrt(1500000 / (w * h))),
+      Math.min(
+        window.devicePixelRatio,
+        mobile ? 1.35 : 1.5,
+        Math.sqrt((mobile ? 850000 : 1500000) / (w * h)),
+      ),
     );
     renderer.setSize(w, h, false);
 

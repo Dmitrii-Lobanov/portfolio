@@ -142,3 +142,9 @@ Reviewed the crossing and climb in local Chrome at 1280 × 760 EN and 390 × 844
 The camera backs through the terrace opening, rounds the corner of the tower and rises over the bay. The route brightens before Contact appears. The Contact link now takes 4.7 seconds. Manual scroll distance and the final pose stay unchanged.
 
 Reviewed the transition at 1280 × 760 EN and 390 × 844 RU in local Chrome. Keyboard and touch navigation reached Contact in about 4.7 seconds. Physical phone performance remains unverified.
+
+## Full journey review
+
+Rebalanced translation and rotation for all five paths. Smoothed the turn leaving the observatory. Sampling the camera direction at 1,000 intervals per button trip gave approximate peak speeds of 32, 104, 123, 103 and 59 degrees per second, down from 40, 176, 193, 316 and 81. Forward links take 2.6, 4, 4.5, 4.7 and 4.7 seconds. Overview takes 10.5 seconds.
+
+Stacked layouts skip the area behind opaque copy, cap pixel ratio at 1.35 and use a 384 × 384 reflection buffer. Stationary mobile views reuse reflections between updates. Local Chrome at 1280 × 760 EN and 390 × 844 RU (2× emulated density, 526 × 1139 drawing buffer) reached all chapters and returned to Overview. The 90th percentile animation callback interval was 17 ms during these link trips. This does not measure physical device GPU performance. Wheel reversal, Back, touch, keyboard, interruption, reduced motion, WebGL loss fallback, Biome, type checks and production build passed. Physical phone testing remains open.

@@ -68,8 +68,8 @@ export function travel(
       const destination = stops[index];
       const to = destination.getBoundingClientRect().top + window.scrollY;
       event.preventDefault();
-      // Give the two large orbits more time than the straight approaches.
-      const duration = [8500, 2600, 3600, 3900, 3300, 4700][index];
+      // Allow time for the low bridge turns and the rooftop climb.
+      const duration = [10500, 2600, 4000, 4500, 4700, 4700][index];
       if (location.hash !== link.hash) history.pushState(null, "", link.hash);
       link.blur();
       trip = {
@@ -90,7 +90,7 @@ export function travel(
     if (trip) {
       const u = Math.max(0, Math.min(1, (now - trip.start) / trip.duration));
       // Nearly linear through the middle: cameraTiming handles the turns.
-      const distance = u - (0.25 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
+      const distance = u - (0.06 * Math.sin(2 * Math.PI * u)) / (2 * Math.PI);
       position = trip.from + (trip.to - trip.from) * distance;
       velocity = 0;
       window.scrollTo({ top: position, behavior: "instant" });

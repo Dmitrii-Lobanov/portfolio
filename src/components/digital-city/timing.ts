@@ -8,7 +8,7 @@ export function cameraTiming(
   start = 0,
   end = 1,
 ) {
-  const count = 120;
+  const count = 240;
   const cumulative = [0];
   const previous = eye.getPoint(start);
   const direction = aim.getPoint(start).sub(previous).normalize();
@@ -20,13 +20,13 @@ export function cameraTiming(
     aim.getPoint(t, ray).sub(point);
     const travel = point.distanceTo(previous) / Math.max(4, ray.length());
     const turn = direction.angleTo(ray);
-    cumulative.push(cumulative[i - 1] + travel + turn);
+    cumulative.push(cumulative[i - 1] + travel + 1.65 * turn);
     previous.copy(point);
     direction.copy(ray);
   }
   // Retain some of the original pacing for the landmark reveals.
   const table = cumulative.map((v, i) =>
-    MathUtils.lerp(i / count, v / cumulative[count], 0.55),
+    MathUtils.lerp(i / count, v / cumulative[count], 0.84),
   );
   return (progress: number) => {
     // A short reading pause and quadratic ramps leave each join at rest.
