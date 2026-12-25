@@ -36,7 +36,17 @@ body:has(.digital-city) .site-header nav:after {
   height: 100svh;
   margin-bottom: -100svh;
   z-index: -1;
-  background: url("/digital-city.svg") center / cover;
+  background:
+    #04162a radial-gradient(ellipse at 70% 45%, #203958, transparent 65%) center
+    / cover no-repeat;
+}
+.city-stage[data-fallback="true"] {
+  background-image: url("/digital-city.svg");
+}
+@media (scripting: none) {
+  .city-stage {
+    background-image: url("/digital-city.svg");
+  }
 }
 .city-stage canvas {
   display: block;
@@ -46,6 +56,11 @@ body:has(.digital-city) .site-header nav:after {
 }
 .city-stage[data-ready="true"] canvas {
   opacity: 1;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .city-stage[data-ready="true"] canvas {
+    transition: opacity 320ms ease-out;
+  }
 }
 .city-stage:after {
   content: "";
@@ -143,8 +158,8 @@ body:has(.digital-city) .site-header nav:after {
   .city-stage {
     display: flex;
     align-items: flex-end;
-    background:
-      #04162a url("/digital-city.svg") center bottom / 100% auto no-repeat;
+    background-position: center bottom;
+    background-size: 100% auto;
   }
   .city-stage:after {
     background: linear-gradient(

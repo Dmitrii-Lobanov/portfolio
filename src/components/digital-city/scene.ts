@@ -97,7 +97,12 @@ function water(size: number) {
   });
 }
 
-export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
+export function mount(
+  canvas: HTMLCanvasElement,
+  marker: HTMLDivElement,
+  onFirstFrame: () => void,
+) {
+  let firstFrame = true;
   const renderer = new T.WebGLRenderer({ canvas, antialias: true });
   const scene = new T.Scene();
   const {
@@ -461,6 +466,11 @@ export function mount(canvas: HTMLCanvasElement, marker: HTMLDivElement) {
         T.MathUtils.smoothstep(intro, 0.12, 0.32) +
         T.MathUtils.smoothstep(leg, 0.9, 0.98),
     );
+    // Reveal the canvas and labels together once the initial pose is drawn.
+    if (firstFrame && !renderer.getContext().isContextLost()) {
+      firstFrame = false;
+      onFirstFrame();
+    }
   }
   function schedule() {
     if (!frame) frame = requestAnimationFrame(render);
