@@ -1,8 +1,8 @@
 # Current handoff
 
-Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#scroll-journey) ready for interactive review on /en/digital-city and /ru/digital-city. The approved Phase 2 skyline remains the visual baseline. Static 1.4 studies set aside. No homepage change, push or deployment.
+Branch `digital-city-redesign`. Digital City is the local homepage at /, /en and /ru. The /digital-city preview routes remain available. Homepage integration approved. No deployment.
 
-**Next task** — Await hands-on review of the [loading fix](milestones/02-waterfront.md#loading-fix). Revisit the roadmap after review. Physical phone validation remains open.
+**Next task** — Begin Phase 6.1 with the Tinkoff case study following the approved [bilingual homepage](milestones/04-homepage.md). Physical phone validation remains open.
 
 ## Journal
 
@@ -34,3 +34,4 @@ Branch `digital-city-redesign`. [Scroll prototype](milestones/02-waterfront.md#s
 - Contact sweep — Rooftop orbit and city reveal ready for local review.
 - Full journey review — Retimed turns and reduced mobile rendering work. Awaiting local review.
 - Loading fix — The static building is reserved for fallback. First-frame review pending.
+- Homepage — The approved journey now serves both homepage languages. Approved.

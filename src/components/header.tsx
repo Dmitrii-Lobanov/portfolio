@@ -47,6 +47,8 @@ export function Header({ preference }: { preference: "en" | "ru" }) {
   const onHome = pagePath === "/";
   const alternatePath = pagePath === "/" ? "" : pagePath;
   const labels = russian ? ["Главная", "Проекты", "Заметки", "Обо мне"] : null;
+  const localized = (href: string) =>
+    onHome && href !== home ? `${home}${href}` : href;
   const items = navItems.map((item, index) => ({
     name: labels?.[index] ?? item.name,
     href: index === 0 ? home : item.href,
@@ -79,7 +81,7 @@ export function Header({ preference }: { preference: "en" | "ru" }) {
           {items.map((item) => (
             <Link
               key={item.name}
-              href={item.href}
+              href={localized(item.href)}
               className={isActive(item.href) ? "is-active" : undefined}
               aria-current={isActive(item.href) ? "page" : undefined}
             >
@@ -115,7 +117,7 @@ export function Header({ preference }: { preference: "en" | "ru" }) {
               {items.map((item) => (
                 <Link
                   key={item.name}
-                  href={item.href}
+                  href={localized(item.href)}
                   onClick={closeMenu}
                   className={isActive(item.href) ? "is-active" : undefined}
                   aria-current={isActive(item.href) ? "page" : undefined}
@@ -154,7 +156,7 @@ export function Header({ preference }: { preference: "en" | "ru" }) {
             <GithubIcon width={17} height={17} aria-hidden="true" />
           </a>
           <Link
-            href="/contact"
+            href={localized("/contact")}
             className={`button-tactile nav-contact${isActive("/contact") ? " is-active" : ""}`}
             aria-current={isActive("/contact") ? "page" : undefined}
           >

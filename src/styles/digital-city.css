@@ -371,3 +371,18 @@ body:has(.digital-city) .site-header nav:after {
     min-height: 100svh;
   }
 }
+
+body:has(.digital-city) .site-header .nav-menu > div {
+  background: #071d34;
+  color: #ecf5ff;
+  border-color: #37516b;
+}
+body:has(.digital-city) .site-header .nav-menu > div a:hover {
+  background: #19304a;
+}
+body:has(.digital-city) .site-header :is(.nav-links, .nav-menu) a.is-active {
+  color: #ffbf85;
+  background: #19304a;
+  border-color: #37516b;
+  box-shadow: inset 0 -2px #ff9944;
+}
