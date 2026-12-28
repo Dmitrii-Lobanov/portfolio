@@ -6,7 +6,7 @@ import { studio } from "./studio";
 import { cameraTiming } from "./timing";
 import { travel } from "./travel";
 
-function water(size: number) {
+export function water(size: number) {
   return new Reflector(new T.PlaneGeometry(350, 350), {
     textureWidth: size,
     textureHeight: size,

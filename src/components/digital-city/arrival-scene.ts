@@ -1,0 +1,382 @@
+import * as T from "three";
+import { cutaway } from "./cutaway";
+import { district } from "./district";
+import { water } from "./scene";
+
+// A double-height gallery in the tapered front wall of the central spire.
+// All dimensions are local to the threshold, looking down negative Z.
+function gallery(scene: T.Scene, sky: T.Texture) {
+  const hall = new T.Group();
+  hall.position.set(0.5, 4.2, 0.38);
+  scene.add(hall);
+  const cube = new T.BoxGeometry();
+  const parts = new T.InstancedMesh(cube, new T.MeshBasicMaterial(), 500);
+  parts.count = 0;
+  hall.add(parts);
+  function bar(
+    x: number,
+    y: number,
+    z: number,
+    w: number,
+    h: number,
+    d: number,
+    color: number,
+  ) {
+    const matrix = new T.Matrix4().makeScale(w, h, d).setPosition(x, y, z);
+    parts.setMatrixAt(parts.count, matrix);
+    parts.setColorAt(parts.count++, new T.Color(color));
+  }
+  bar(0, 0, -1.78, 1.3, 1, 0.04, 0x08182c);
+  for (const side of [-1, 1]) {
+    bar(0, side * 0.425, -0.87, 1.24, 0.02, 1.8, 0x10243a);
+    bar(side * 0.61, 0, -0.87, 0.04, 0.86, 1.8, 0x172b43);
+    bar(0, side * 0.412, 0, 1.26, 0.025, 0.055, 0xffcb83);
+    bar(side * 0.59, 0, 0, 0.026, 0.84, 0.05, 0xffca80);
+    for (let i = 0; i < 38; i++) {
+      const z = -i * 0.046;
+      bar(
+        side * 0.58,
+        0,
+        z,
+        0.025,
+        0.82,
+        0.014,
+        i % 5 === 0 ? 0xc38d5e : 0x35485d,
+      );
+      bar(
+        side * (0.015 + 0.015 * i),
+        0.404,
+        -0.88,
+        0.006,
+        0.008,
+        1.74,
+        0x415067,
+      );
+    }
+    for (let i = 0; i < 8; i++) {
+      const z = -0.05 - i * 0.23;
+      bar(side * 0.53, 0, z, 0.04, 0.83, 0.045, 0x071325);
+      bar(side * 0.506, 0, z, 0.007, 0.8, 0.013, 0xffcb8c);
+      bar(0, 0.381, z, 1.05, 0.035, 0.045, 0x071325);
+      bar(0, 0.36, z, 1.02, 0.005, 0.009, 0xffdda2);
+      bar(0, -0.412, z, 1.15, 0.003, 0.006, 0x334964);
+    }
+    for (const x of [0.16, 0.46]) {
+      bar(side * x, -0.408, -0.86, 0.008, 0.006, 1.74, 0xff9b49);
+      bar(side * x, 0.35, -0.86, 0.005, 0.006, 1.74, 0xffb767);
+    }
+    for (let i = 0; i < 15; i++) {
+      bar(side * (0.11 + i * 0.025), 0, -1.75, 0.012, 0.82, 0.012, 0x1b3951);
+    }
+    bar(side * 0.093, 0, -1.74, 0.005, 0.81, 0.01, 0x83ddff);
+  }
+  // Soft reflections below the light strips on the polished stone floor.
+  const floor = new T.Mesh(
+    new T.PlaneGeometry(1.16, 1.76),
+    new T.ShaderMaterial({
+      vertexShader: `varying vec2 tile;
+    void main(){tile=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 tile;
+    void main(){
+      float x=abs(tile.x-.5)*1.16;
+      float z=tile.y*1.76;
+      float beam=exp(-abs(x-.16)*46.)+.8*exp(-abs(x-.46)*28.);
+      float stripe=exp(-abs(fract((z-.05)/.23)-.5)*7.);
+      vec3 color=vec3(.008,.022,.048)+vec3(.23,.092,.032)*beam;
+      color+=vec3(.16,.085,.043)*stripe*smoothstep(.22,.58,x);
+      color+=vec3(.02,.07,.115)*exp(-abs(x-.093)*19.)*tile.y;
+      gl_FragColor=vec4(color,1.);
+      #include <colorspace_fragment>
+    }`,
+    }),
+  );
+  floor.rotation.x = -Math.PI / 2;
+  floor.position.set(0, -0.413, -0.87);
+  hall.add(floor);
+  // Projecting bronze reveals tie the entrance into the curtain wall.
+  for (const side of [-1, 1]) {
+    for (let i = 0; i < 4; i++) {
+      const depth = 0.07 - i * 0.014;
+      bar(
+        side * (0.598 + i * 0.027),
+        0,
+        depth / 2,
+        0.024,
+        0.91,
+        depth,
+        0x26374a,
+      );
+      bar(
+        side * (0.598 + i * 0.027),
+        0,
+        depth,
+        0.009,
+        0.91,
+        0.006,
+        i === 0 ? 0xffcc88 : 0x967453,
+      );
+    }
+    bar(0, side * 0.45, 0.036, 1.43, 0.068, 0.142, 0x162638);
+    bar(0, side * 0.445, 0.109, 1.43, 0.008, 0.006, 0xd39856);
+    bar(0, side * 0.422, 0.11, 1.38, 0.006, 0.008, 0xffdfa0);
+  }
+  // Two glazed leaves slide into pockets behind the bronze jambs.
+  // The reflected sky stays in world space as the mullions travel.
+  const opening = { value: 0 };
+  const doors = new T.Mesh(
+    new T.PlaneGeometry(1.18, 0.83),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { sky: { value: sky }, opening },
+      vertexShader: `
+    varying vec3 world;
+    varying vec2 panel;
+    void main(){
+      panel=position.xy;
+      world=(modelMatrix*vec4(position,1.)).xyz;
+      gl_Position=projectionMatrix*viewMatrix*vec4(world,1.);
+    }`,
+      fragmentShader: `
+    uniform sampler2D sky;
+    uniform float opening;
+    varying vec3 world;
+    varying vec2 panel;
+    void main(){
+      float x=abs(panel.x)-opening*.59;
+      if(x<0.) discard;
+      vec3 ray=normalize(world-cameraPosition);
+      float pane=floor(x*7.);
+      vec2 reflected=vec2(.5-ray.x*.55,.51+ray.y*.68+.018*sin(pane*4.));
+      vec3 color=texture2D(sky,reflected).rgb*.8+vec3(.005,.017,.036);
+      float seam=abs(fract(x*7.+.5)-.5)/7.;
+      float aa=max(fwidth(panel.x),.0004);
+      float edge=1.-smoothstep(.002,.003+aa,seam);
+      float transom=1.-smoothstep(.002,.003+aa,abs(abs(panel.y)-.276));
+      float frame=max(edge,transom);
+      color+=vec3(.04,.07,.095)*exp(-seam*98.);
+      color=mix(color,vec3(.009,.016,.027),frame);
+      float border=min(.415-abs(panel.y),.59-abs(panel.x));
+      vec3 amber=vec3(1.,.44,.105);
+      color+=amber*(.48*exp(-border*32.)+.6*exp(-x*39.));
+      float strip=1.-smoothstep(.002,.004+aa,abs(x-.009));
+      color+=vec3(1.,.78,.41)*strip;
+      float opacity=.82-.19*opening+.16*frame+.22*strip;
+      gl_FragColor=vec4(color,min(1.,opacity));
+      #include <colorspace_fragment>
+    }`,
+    }),
+  );
+  doors.position.z = 0.042;
+  hall.add(doors);
+  return opening;
+}
+
+export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
+  const renderer = new T.WebGLRenderer({ canvas, antialias: true });
+  const scene = new T.Scene();
+  const city = district(scene, (wall) => {
+    wall.defines.ARRIVAL = 1;
+  });
+  const opening = gallery(scene, city.backdrop.map);
+  const sea = water(384);
+  const horizon = new T.Vector3();
+  const reflect = sea.onBeforeRender;
+  sea.onBeforeRender = function (...args) {
+    city.backdrop.skyMesh.visible = false;
+    try {
+      reflect.apply(this, args);
+    } finally {
+      city.backdrop.skyMesh.visible = true;
+    }
+  };
+  sea.rotation.x = -Math.PI / 2;
+  scene.add(sea);
+  const uniforms = (sea.material as T.ShaderMaterial).uniforms;
+  const camera = new T.PerspectiveCamera(39, 1, 0.012, 350);
+  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
+  const narrow = matchMedia("(max-width: 679px), (max-aspect-ratio: 6/5)");
+  let frame = 0,
+    last = -Infinity,
+    visible = false,
+    progress = 0;
+  const intro = route.querySelector<HTMLElement>(".arrival-intro");
+  if (!intro) throw new Error("Missing arrival intro");
+  const platform = route.querySelector<HTMLElement>("#platform");
+  if (!platform) throw new Error("Missing platform section");
+  const story = platform.querySelector<HTMLElement>(".platform-story");
+  if (!story) throw new Error("Missing platform copy");
+  const interior = cutaway(city.backdrop.map);
+  // Finish the handoff even if scrolling stops at the scene boundary.
+  let handoff = 0;
+  const smooth = T.MathUtils.smoothstep;
+  const render = (now: number) => {
+    frame = 0;
+    if (!visible) return;
+    const rect = route.getBoundingClientRect();
+    const width = canvas.clientWidth,
+      height = canvas.clientHeight;
+    const platformTop = platform.getBoundingClientRect().top;
+    const remaining = platformTop / height;
+    const open = reduced.matches
+      ? Number(remaining < 0.52)
+      : smooth(1 - remaining, 0, 0.92);
+    const destination = Number(open >= 0.29);
+    const step = Math.min(now - last, 45) / 300;
+    handoff =
+      reduced.matches || !Number.isFinite(last)
+        ? destination
+        : T.MathUtils.clamp(handoff + (destination ? step : -step), 0, 1);
+    const transitioning = handoff !== destination;
+    canvas.style.filter = transitioning
+      ? `brightness(${1 - 0.9 * Math.sin(Math.PI * handoff) ** 2})`
+      : "";
+    const pin = reduced.matches
+      ? 0
+      : Math.min(height * 0.6, Math.max(0, platformTop));
+    const crop = Math.max(0, 88 - platformTop - pin - story.offsetTop);
+    platform.style.setProperty("--pin", `${-pin}px`);
+    platform.style.setProperty("--crop", `${crop}px`);
+    platform.toggleAttribute(
+      "data-waiting",
+      !reduced.matches && (open < 0.61 || handoff < 0.85),
+    );
+    route.style.setProperty("--shade", String(smooth(open, 0.4, 0.68)));
+    // Allow taller translations to finish scrolling before the title holds.
+    const overflow = Math.max(0, intro.offsetHeight - height);
+    const travel = Math.max(1, platform.offsetTop - height - overflow);
+    const target = reduced.matches
+      ? 0
+      : T.MathUtils.clamp((-rect.top - overflow) / travel, 0, 1);
+    const delta = now - last;
+    if (open === 0 && delta < 30 && Math.abs(target - progress) < 0.0001) {
+      schedule();
+      return;
+    }
+    progress += (target - progress) * (1 - Math.exp(-delta / 65));
+    last = now;
+    // Use the same smoothed clock in both directions. The first 45svh
+    // are reserved for the introduction, leaving the original dolly intact.
+    const lead = (0.45 * height) / travel;
+    const departure = reduced.matches ? 0 : progress / lead;
+    const fade = smooth(departure, 0.08, 0.76);
+    intro.style.setProperty("--intro-top", `${-overflow}px`);
+    intro.style.setProperty("--intro-copy", String(1 - fade));
+    intro.style.setProperty("--intro-lift", `${-12 * fade}px`);
+    intro.style.setProperty(
+      "--intro-shade",
+      String(1 - smooth(departure, 0.32, 0.98)),
+    );
+    intro.toggleAttribute("data-away", fade >= 0.99);
+    const p = reduced.matches ? 0 : Math.max(0, (progress - lead) / (1 - lead));
+    const mobile = narrow.matches;
+    if (handoff < 0.5) {
+      // Slow the dolly as the scale changes from skyline to window mullions.
+      const z =
+        0.38 + (1 - p) ** 3 * (mobile ? 40 : 29) - 0.48 * smooth(p, 0.67, 1);
+      const x = 0.5 + 5.5 * (1 - smooth(p, 0, 0.62));
+      camera.position.set(
+        x,
+        4.2 +
+          1.8 * (1 - smooth(p, 0, 0.55)) -
+          0.48 * Math.sin(Math.PI * smooth(p, 0, 0.65)),
+        z,
+      );
+      camera.lookAt(
+        0.5,
+        4.2 + 1.38 * (1 - smooth(p, 0, 0.48)),
+        Math.min(0, z - 1),
+      );
+      const offset = 1 - smooth(p, 0.02, 0.44);
+      camera.fov = 39 + 18 * smooth(p, 0.48, 0.92);
+      camera.setViewOffset(
+        canvas.clientWidth,
+        canvas.clientHeight,
+        mobile ? 0 : -canvas.clientWidth * 0.205 * offset,
+        mobile ? -canvas.clientHeight * 0.18 * offset : 0,
+        canvas.clientWidth,
+        canvas.clientHeight,
+      );
+      camera.updateMatrixWorld();
+      horizon.set(0.5, 0, -175).project(camera);
+      city.backdrop.uniforms.horizon.value = (horizon.y + 1) / 2;
+      city.backdrop.uniforms.viewport.value.set(
+        canvas.clientWidth,
+        canvas.clientHeight,
+      );
+      opening.value = smooth(p, 0.48, 0.675);
+      sea.visible = p < 0.43;
+      const seconds = reduced.matches ? 0 : now / 1000;
+      uniforms.elapsed.value = seconds;
+      uniforms.stern.value = city.animate(seconds);
+      renderer.render(scene, camera);
+    }
+    let moving = false;
+    if (handoff >= 0.5) {
+      moving = interior.draw(
+        renderer,
+        width,
+        height,
+        mobile,
+        open,
+        Number(route.dataset.selection),
+        reduced.matches ? 1 : 1 - Math.exp(-Math.min(delta, 45) / 145),
+      );
+    }
+    if (!route.dataset.ready) route.dataset.ready = "true";
+    if (
+      !reduced.matches &&
+      (transitioning || moving || p < 0.72 || Math.abs(p - target) > 0.0001)
+    )
+      schedule();
+  };
+  function schedule() {
+    if (visible && !frame) frame = requestAnimationFrame(render);
+  }
+  function resize() {
+    renderer.setPixelRatio(
+      Math.min(devicePixelRatio, narrow.matches ? 1.35 : 1.6),
+    );
+    renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
+    last = -Infinity;
+    schedule();
+  }
+  const size = new ResizeObserver(resize);
+  size.observe(canvas);
+  size.observe(intro);
+  const selection = new MutationObserver(schedule);
+  selection.observe(route, {
+    attributes: true,
+    attributeFilter: ["data-selection"],
+  });
+  const observer = new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    if (visible) resize();
+  });
+  observer.observe(canvas);
+  window.addEventListener("scroll", schedule, { passive: true });
+  reduced.addEventListener("change", resize);
+  return () => {
+    observer.disconnect();
+    size.disconnect();
+    selection.disconnect();
+    window.removeEventListener("scroll", schedule);
+    reduced.removeEventListener("change", resize);
+    cancelAnimationFrame(frame);
+    city.dispose();
+    sea.dispose();
+    canvas.style.removeProperty("filter");
+    route.style.removeProperty("--shade");
+    platform.removeAttribute("data-waiting");
+    interior.dispose();
+    for (const world of [scene, interior.scene])
+      world.traverse((item) => {
+        if (!(item instanceof T.Mesh)) return;
+        item.geometry.dispose();
+        if (item instanceof T.InstancedMesh) item.dispose();
+        if (item !== sea)
+          for (const material of [item.material].flat()) material.dispose();
+      });
+    renderer.dispose();
+  };
+}

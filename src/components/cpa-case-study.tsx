@@ -6,66 +6,10 @@ import { cpaCopy } from "@/content/case-studies/cpa-copy";
 
 export function CpaCaseStudy({ russian = false }: { russian?: boolean } = {}) {
   const copy = cpaCopy[russian ? "ru" : "en"];
-  const {
-    contributionStories,
-    decisions,
-    managerDomains,
-    partnerDomains,
-    productionMetrics,
-    stateLayers,
-  } = russian ? cpaRussian : cpaEnglish;
+  const { contributionStories, decisions, productionMetrics, stateLayers } =
+    russian ? cpaRussian : cpaEnglish;
   return (
     <>
-      <section className="case-study-surface cpa-overview">
-        <div className="cpa-section-heading">
-          <div>
-            <p className="eyebrow eyebrow-light">{copy.overview}</p>
-            <h2>
-              {copy.twoProducts}
-              <br />
-              {copy.oneModel}
-            </h2>
-          </div>
-          <p>{copy.overviewDescription}</p>
-        </div>
-
-        <section className="surface-map" aria-label={copy.surfaces}>
-          <article>
-            <div className="surface-title">
-              <span>{copy.operations}</span>
-              <h3>{copy.manager}</h3>
-              <p>{copy.managerDescription}</p>
-            </div>
-            <div className="domain-cloud">
-              {managerDomains.map((domain) => (
-                <span key={domain}>{domain}</span>
-              ))}
-            </div>
-          </article>
-
-          <div className="surface-bridge">
-            <span>{copy.foundation}</span>
-            <i />
-            <strong>{copy.foundationParts}</strong>
-            <i />
-            <span>{copy.bridge}</span>
-          </div>
-
-          <article>
-            <div className="surface-title">
-              <span>{copy.selfService}</span>
-              <h3>{copy.partner}</h3>
-              <p>{copy.partnerDescription}</p>
-            </div>
-            <div className="domain-cloud">
-              {partnerDomains.map((domain) => (
-                <span key={domain}>{domain}</span>
-              ))}
-            </div>
-          </article>
-        </section>
-      </section>
-
       <section className="route-section cpa-identity-section">
         <CaseStudySectionHeading
           eyebrow={copy.identity}

@@ -3,6 +3,7 @@ import type { Metadata } from "next";
 import { headers } from "next/headers";
 import Link from "next/link";
 import { notFound } from "next/navigation";
+import { FinancialDistrict } from "@/components/digital-city/financial-district";
 import { ExternalAction, SiteFooter } from "@/components/editorial";
 import { projectPresentations } from "@/components/project-presentation";
 import { cpaRussianProject } from "@/content/case-studies/cpa.ru";
@@ -79,50 +80,85 @@ export default async function ProjectPage({ params }: Props) {
     <main
       className={cn("route-main project-detail", presentation.mainClassName)}
     >
-      <section
-        className={cn("project-detail-hero", presentation.heroClassName)}
-      >
-        <Link
-          href={russian ? "/ru/work" : "/en/work"}
-          className="action-link back-link"
+      {project.slug === "cpa-platform" ? (
+        <FinancialDistrict russian={russian}>
+          <div className="arrival-copy">
+            <Link href={russian ? "/ru/work" : "/en/work"}>
+              <ArrowLeft size={15} />
+              {russian ? "Все проекты" : "All work"}
+            </Link>
+            <p className="arrival-label">01 / {copy.label}</p>
+            <h1>
+              {russian ? "Т-Банк" : "Tinkoff"}
+              <span>{russian ? "Финтех-платформа" : "Fintech platform"}</span>
+            </h1>
+            <p>{copy.summary}</p>
+          </div>
+          <dl className="arrival-facts">
+            <div>
+              <dt>{russian ? "Роль" : "Role"}</dt>
+              <dd>{copy.role}</dd>
+            </div>
+            <div>
+              <dt>{russian ? "Период" : "Period"}</dt>
+              <dd>{copy.period}</dd>
+            </div>
+            <div>
+              <dt>{russian ? "Масштаб" : "Scale"}</dt>
+              <dd>{copy.scale}</dd>
+            </div>
+            <div>
+              <dt>{russian ? "Статус" : "Status"}</dt>
+              <dd>{copy.status}</dd>
+            </div>
+          </dl>
+        </FinancialDistrict>
+      ) : (
+        <section
+          className={cn("project-detail-hero", presentation.heroClassName)}
         >
-          <ArrowLeft size={15} /> {russian ? "Все проекты" : "All work"}
-        </Link>
-        <div className="project-detail-title">
-          <div>
-            <p className="eyebrow">
-              {project.index} / {copy.label}
-            </p>
-            <h1>{copy.name}</h1>
+          <Link
+            href={russian ? "/ru/work" : "/en/work"}
+            className="action-link back-link"
+          >
+            <ArrowLeft size={15} /> {russian ? "Все проекты" : "All work"}
+          </Link>
+          <div className="project-detail-title">
+            <div>
+              <p className="eyebrow">
+                {project.index} / {copy.label}
+              </p>
+              <h1>{copy.name}</h1>
+            </div>
+            <p>{copy.summary}</p>
+            <HeroVisual project={project} russian={russian} />
           </div>
-          <p>{copy.summary}</p>
-          <HeroVisual project={project} russian={russian} />
-        </div>
-        <dl className="project-facts">
-          <div>
-            <dt>{russian ? "Роль" : "Role"}</dt>
-            <dd>{copy.role}</dd>
-          </div>
-          <div>
-            <dt>{russian ? "Период" : "Period"}</dt>
-            <dd>{copy.period}</dd>
-          </div>
-          <div>
-            <dt>
-              {russian
-                ? presentation.factLabel === "Focus"
-                  ? "Фокус"
-                  : "Масштаб"
-                : presentation.factLabel}
-            </dt>
-            <dd>{copy.scale}</dd>
-          </div>
-          <div>
-            <dt>{russian ? "Статус" : "Status"}</dt>
-            <dd>{copy.status}</dd>
-          </div>
-        </dl>
-      </section>
+          <dl className="project-facts">
+            <div>
+              <dt>{russian ? "Роль" : "Role"}</dt>
+              <dd>{copy.role}</dd>
+            </div>
+            <div>
+              <dt>{russian ? "Период" : "Period"}</dt>
+              <dd>{copy.period}</dd>
+            </div>
+            <div>
+              <dt>
+                {russian
+                  ? presentation.factLabel === "Focus"
+                    ? "Фокус"
+                    : "Масштаб"
+                  : presentation.factLabel}
+              </dt>
+              <dd>{copy.scale}</dd>
+            </div>
+            <div>
+              <dt>{russian ? "Статус" : "Status"}</dt>
+              <dd>{copy.status}</dd>
+            </div>
+          </dl>
+        </section>
+      )}
 
       <CaseStudy russian={russian} />
 

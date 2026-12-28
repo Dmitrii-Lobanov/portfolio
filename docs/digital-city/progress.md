@@ -2,7 +2,7 @@
 
 Branch `digital-city-redesign`. Digital City is the local homepage at /, /en and /ru. The /digital-city preview routes remain available. Homepage integration approved. No deployment.
 
-**Next task** — Begin Phase 6.1 with the Tinkoff case study following the approved [bilingual homepage](milestones/04-homepage.md). Physical phone validation remains open.
+**Next task** — Review the [6.1b Tinkoff cutaway](milestones/06-1b-cutaway.md) locally before beginning 6.1c. The [arrival](milestones/06-1a-arrival.md) is approved. Physical phone validation remains open.
 
 ## Journal
 

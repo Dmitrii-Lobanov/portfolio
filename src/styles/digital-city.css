@@ -1,27 +1,27 @@
-body:has(.digital-city) .site-header nav {
+body:has(.digital-city, .arrival) .site-header nav {
   background: linear-gradient(180deg, #04172ce6, #04172c80);
   border-color: transparent;
   box-shadow: none;
   color: white;
 }
-body:has(.digital-city) .site-header .nav-links,
-body:has(.digital-city) .site-header .nav-social {
+body:has(.digital-city, .arrival) .site-header .nav-links,
+body:has(.digital-city, .arrival) .site-header .nav-social {
   background: none;
   border-color: transparent;
   box-shadow: none;
 }
-body:has(.digital-city)
+body:has(.digital-city, .arrival)
   .site-header
   :is(.nav-language a, .nav-links a, .nav-social) {
   color: #ecf5ff;
 }
-body:has(.digital-city)
+body:has(.digital-city, .arrival)
   .site-header
   :is(.nav-language a, .nav-links a, .nav-social):hover {
   color: #ffb36b;
   background: #04172c;
 }
-body:has(.digital-city) .site-header nav:after {
+body:has(.digital-city, .arrival) .site-header nav:after {
   background: #ff9944;
 }
 .digital-city {
@@ -372,15 +372,18 @@ body:has(.digital-city) .site-header nav:after {
   }
 }
 
-body:has(.digital-city) .site-header .nav-menu > div {
+body:has(.digital-city, .arrival) .site-header .nav-menu > div {
   background: #071d34;
   color: #ecf5ff;
   border-color: #37516b;
 }
-body:has(.digital-city) .site-header .nav-menu > div a:hover {
+body:has(.digital-city, .arrival) .site-header .nav-menu > div a:hover {
   background: #19304a;
 }
-body:has(.digital-city) .site-header :is(.nav-links, .nav-menu) a.is-active {
+body:has(.digital-city, .arrival)
+  .site-header
+  :is(.nav-links, .nav-menu)
+  a.is-active {
   color: #ffbf85;
   background: #19304a;
   border-color: #37516b;

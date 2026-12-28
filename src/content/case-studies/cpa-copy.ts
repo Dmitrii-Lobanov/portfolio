@@ -2,9 +2,9 @@ export const cpaCopy = {
   en: {
     overview: "01 / Product system",
     twoProducts: "Two products.",
-    oneModel: "One operating model.",
+    oneModel: "One platform.",
     overviewDescription:
-      "The frontend was not a collection of screens. It coordinated two connected experiences, shared infrastructure, and business workflows that crossed role boundaries.",
+      "Managers configured products and handled approvals. Partners found offers and tracked results. Both interfaces shared authentication, routing and UI components.",
     surfaces: "Manager and partner product surfaces",
     operations: "01 / Operations",
     manager: "Manager UI",
@@ -69,9 +69,9 @@ export const cpaCopy = {
   ru: {
     overview: "01 / Устройство продукта",
     twoProducts: "Два продукта.",
-    oneModel: "Единая рабочая модель.",
+    oneModel: "Одна платформа.",
     overviewDescription:
-      "Фронтенд связывал два интерфейса, общую инфраструктуру и рабочие процессы, в которых участвовали пользователи с разными ролями.",
+      "Менеджеры настраивали продукты и проводили согласования. Партнёры выбирали офферы и следили за результатами. Оба интерфейса использовали общую авторизацию, маршрутизацию и компоненты.",
     surfaces: "Интерфейсы менеджера и партнёра",
     operations: "01 / Управление",
     manager: "Интерфейс менеджера",

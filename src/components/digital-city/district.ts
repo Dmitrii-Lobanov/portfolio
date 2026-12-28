@@ -7,7 +7,10 @@ import { observatory } from "./observatory";
 import { shoreline } from "./shoreline";
 
 // Keep the skyline stable across reloads, viewport sizes and camera poses.
-export function district(scene: T.Scene) {
+export function district(
+  scene: T.Scene,
+  entrance?: (wall: T.ShaderMaterial) => void,
+) {
   let seed = 73;
   function random() {
     seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
@@ -73,6 +76,7 @@ export function district(scene: T.Scene) {
     );
     textures.push(map);
     const landmark = x === 0.5;
+    if (landmark && y === 0.4) entrance?.(wall);
     const corner = landmark ? 0.14 : h > 5 ? 0.105 : 0.045;
     const taper = landmark && h > 1 ? 0.91 : 1;
     const mesh = new T.Mesh(facade(corner, taper), wall);

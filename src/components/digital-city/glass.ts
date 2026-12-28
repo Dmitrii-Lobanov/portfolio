@@ -119,6 +119,9 @@ export function curtainWall(
  float low=1.-smoothstep(0.,13.,point.y);
  color=mix(color,vec3(.053,.102,.19),haze*(.13+.19*low));
  gl_FragColor=vec4(color,1.);
+ #ifdef ARRIVAL
+ if(point.z>.30 && abs(point.x-.5)<.59 && abs(point.y-4.2)<.415) discard;
+ #endif
  #include <colorspace_fragment>
  }`,
   });
