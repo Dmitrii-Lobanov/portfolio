@@ -1,5 +1,5 @@
 "use client";
-import { ArrowDown } from "lucide-react";
+import { ArrowDown, Plus, X } from "lucide-react";
 import { type ReactNode, useEffect, useRef } from "react";
 
 export function Arrival({
@@ -9,7 +9,13 @@ export function Arrival({
 }: {
   children: ReactNode;
   russian: boolean;
-  panels: { id: string; name: string; body: ReactNode }[];
+  panels: {
+    id: string;
+    name: string;
+    question?: string;
+    answer?: string;
+    body: ReactNode;
+  }[];
 }) {
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
@@ -46,7 +52,7 @@ export function Arrival({
     };
   }, []);
   return (
-    <section ref={ref} className="arrival">
+    <section ref={ref} className="arrival" lang={russian ? "ru" : "en"}>
       <div className="arrival-stage" aria-hidden="true">
         <canvas />
       </div>
@@ -67,7 +73,9 @@ export function Arrival({
             className="platform-stop"
             key={id}
             id={id}
-            style={{ top: `calc(var(--step) * ${index})` }}
+            style={{
+              top: `calc(var(--step) * ${index > 3 ? 3 + (index - 3) * 2 : index})`,
+            }}
           />
         ))}
         <div className="platform-story">
@@ -79,6 +87,28 @@ export function Arrival({
               </a>
             ))}
           </nav>
+          {panels
+            .filter((panel) => panel.question)
+            .map(({ id, question, answer }) => (
+              <div className="platform-point" key={id} hidden>
+                <button type="button" popoverTarget={`${id}-note`}>
+                  <Plus size={16} aria-hidden="true" />
+                  {question}
+                </button>
+                <div popover="auto" id={`${id}-note`} className="platform-note">
+                  <button
+                    type="button"
+                    popoverTarget={`${id}-note`}
+                    popoverTargetAction="hide"
+                    aria-label={russian ? "Закрыть" : "Close"}
+                  >
+                    <X size={18} aria-hidden="true" />
+                  </button>
+                  <strong>{question}</strong>
+                  <p>{answer}</p>
+                </div>
+              </div>
+            ))}
           <div className="platform-copy">
             {panels.map(({ id, body }) => (
               <article key={id}>{body}</article>

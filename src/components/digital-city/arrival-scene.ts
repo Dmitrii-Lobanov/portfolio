@@ -209,11 +209,24 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   const stops = Array.from(
     platform.querySelectorAll<HTMLElement>(".platform-stop"),
   );
+  const points =
+    "showPopover" in HTMLElement.prototype
+      ? Array.from(story.querySelectorAll<HTMLElement>(".platform-point"))
+      : [];
+  function dismiss(point: HTMLElement) {
+    if (point.hidden) return;
+    point.querySelector<HTMLElement>("[popover]")?.hidePopover?.();
+    point.hidden = true;
+  }
   const chapters = Array.from(story.querySelectorAll("article"));
   const markers = Array.from(story.querySelectorAll("nav a"));
   let chapter = 0,
     current = -1;
-  const interior = cutaway(city.backdrop.map);
+  const interior = cutaway(city.backdrop.map, route.lang === "ru");
+  const initialHash = location.hash;
+  const linkedStop =
+    stops.find((stop) => stop.id === initialHash.slice(1)) ??
+    (initialHash === "#identity" ? document.getElementById("identity") : null);
   // Finish the handoff even if scrolling stops at the scene boundary.
   let handoff = 0;
   const smooth = T.MathUtils.smoothstep;
@@ -229,7 +242,10 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       ? Number(remaining < 0.52)
       : smooth(1 - remaining, 0, 0.92);
     const destination = Number(open >= 0.29);
-    const step = Math.min(now - last, 45) / 300;
+    // A direct link renders synchronously. The first animation callback
+    // can still carry the earlier timestamp of that same browser frame.
+    const delta = Math.max(0, now - last);
+    const step = Math.min(delta, 45) / 300;
     handoff =
       reduced.matches || !Number.isFinite(last)
         ? destination
@@ -239,18 +255,22 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       ? `brightness(${1 - 0.9 * Math.sin(Math.PI * handoff) ** 2})`
       : "";
     // Native anchors and the camera use the same measured chapter distances.
-    const delta = now - last;
-    const stride = Math.max(1, stops[1].offsetTop);
+
     // Give long translations or zoomed text room to scroll before leaving
     // a chapter. Shorter compositions remain completely still.
     const extra = Math.max(0, story.offsetHeight - height);
     const distance = Math.max(0, -platformTop);
-    const stop = Math.min(chapters.length - 1, Math.floor(distance / stride));
-    const within = distance - stop * stride;
-    const position = Math.min(
-      chapters.length - 1,
-      stop + Math.max(0, within - extra) / Math.max(1, stride - extra),
-    );
+    // The longer camera moves span two steps. Measure the same anchors
+    // used by chapter links, including any extra space for text zoom.
+    let stop = 0;
+    while (stop + 1 < stops.length && distance >= stops[stop + 1].offsetTop)
+      stop++;
+    const from = stops[stop].offsetTop + extra;
+    const position = stops[stop + 1]
+      ? stop +
+        Math.max(0, distance - from) /
+          Math.max(1, stops[stop + 1].offsetTop - from)
+      : stop;
     chapter = reduced.matches
       ? Math.round(position)
       : T.MathUtils.lerp(chapter, position, 1 - Math.exp(-delta / 72));
@@ -264,8 +284,17 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       current = active;
     }
     const start = Math.floor(chapter);
-    const pose = start + smooth(chapter - start, 0.21, 0.79);
-    const readOffset = Math.min(extra, Math.max(0, distance - active * stride));
+    const pose =
+      chapter > 3
+        ? start + T.MathUtils.clamp((chapter - start - 0.1) / 0.8, 0, 1)
+        : start + smooth(chapter - start, 0.21, 0.79);
+    const transit = pose >= 3 && pose < 7 ? pose - Math.floor(pose) : 0;
+    const entering = transit > 0.01 && transit < (pose < 4 ? 0.92 : 0.94);
+    platform.toggleAttribute("data-entering", entering);
+    const readOffset = Math.min(
+      extra,
+      Math.max(0, distance - stops[active].offsetTop),
+    );
     story.style.setProperty("--read-offset", `${-readOffset}px`);
     const pin = reduced.matches
       ? 0
@@ -277,7 +306,13 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       "data-waiting",
       !reduced.matches && (open < 0.61 || handoff < 0.85),
     );
-    route.style.setProperty("--shade", String(smooth(open, 0.4, 0.68)));
+    route.style.setProperty(
+      "--shade",
+      String(
+        smooth(open, 0.4, 0.68) *
+          (1 - smooth(transit, 0, 0.18) + smooth(transit, 0.79, 0.95)),
+      ),
+    );
     // Allow taller translations to finish scrolling before the title holds.
     const overflow = Math.max(0, intro.offsetHeight - height);
     const travel = Math.max(1, platform.offsetTop - height - overflow);
@@ -348,9 +383,37 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     }
     const moving = Math.abs(chapter - position) > 0.0001;
     if (handoff >= 0.5) {
-      interior.draw(renderer, width, height, mobile, open, pose);
+      const anchor = interior.draw(renderer, width, height, mobile, open, pose);
+      const settled =
+        pose === active && open === 1 && handoff === 1 && crop <= 90;
+      points.forEach((point, index) => {
+        if (!settled || index !== active) {
+          dismiss(point);
+          return;
+        }
+        point.style.setProperty(
+          "--point-x",
+          `${((1 + anchor.x) * width) / 2}px`,
+        );
+        point.style.setProperty(
+          "--point-y",
+          `${((1 - anchor.y) * height) / 2}px`,
+        );
+        point.hidden = false;
+      });
+    } else {
+      points.forEach(dismiss);
     }
-    if (!route.dataset.ready) route.dataset.ready = "true";
+    if (!route.dataset.ready) {
+      // The pinned cutaway adds scroll distance above the linked demo.
+      route.dataset.ready = "true";
+      if (linkedStop) {
+        requestAnimationFrame(() => {
+          if (route.dataset.ready && location.hash === initialHash)
+            linkedStop.scrollIntoView({ behavior: "instant" });
+        });
+      }
+    }
     if (
       !reduced.matches &&
       (transitioning || moving || p < 0.72 || Math.abs(p - target) > 0.0001)
@@ -363,7 +426,7 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   const resize = () => {
     platform.style.setProperty(
       "--overflow",
-      `${Math.max(0, story.offsetHeight - canvas.clientHeight)}px`,
+      `${route.dataset.ready ? Math.max(0, story.offsetHeight - canvas.clientHeight) : 0}px`,
     );
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, narrow.matches ? 1.35 : 1.6),
@@ -379,11 +442,19 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) resize();
+    else points.forEach(dismiss);
   });
+  if (linkedStop) {
+    visible = true;
+    resize();
+    cancelAnimationFrame(frame);
+    render(performance.now());
+  }
   observer.observe(canvas);
   window.addEventListener("scroll", schedule, { passive: true });
   reduced.addEventListener("change", resize);
   return () => {
+    points.forEach(dismiss);
     observer.disconnect();
     size.disconnect();
 
@@ -394,6 +465,7 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     sea.dispose();
     canvas.style.removeProperty("filter");
     route.style.removeProperty("--shade");
+    platform.removeAttribute("data-entering");
     platform.removeAttribute("data-waiting");
     platform.style.removeProperty("--overflow");
     interior.dispose();

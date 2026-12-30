@@ -1,38 +1,73 @@
 export const cpaCopy = {
   en: {
-    overview: "01 / Product system",
-    twoProducts: "Two products.",
-    oneModel: "One platform.",
-    overviewDescription:
-      "Managers configured products and handled approvals. Partners found offers and tracked results. Both interfaces shared authentication, routing and UI components.",
-    surfaces: "Manager and partner product surfaces",
-    operations: "01 / Operations",
-    manager: "Manager UI",
-    managerDescription:
-      "Control the network, configure products and resolve exceptions.",
-    foundation: "Shared foundation",
-    foundationParts: "Auth · UI · routing · API · events",
-    bridge: "Impersonation bridge",
-    selfService: "02 / Self-service",
-    partner: "Partner UI",
-    partnerDescription:
-      "Discover offers, track results and complete operational workflows.",
-    identity: "02 / The hard part",
-    identityTitle: "Identity was a runtime context.",
-    identityDescription:
-      "A manager could open multiple tabs as different partners while global notifications and chat still belonged to the manager session.",
-    session: "Original session",
-    managerIdentity: "Manager identity",
-    global: "Owns global features",
-    explicit: "explicit context",
-    tabA: "Browser tab A",
-    partnerA: "Partner 1842",
-    tabB: "Browser tab B",
-    partnerB: "Partner 7291",
-    tokenMap: "sessionStorage → token map",
-    request: "Every request",
-    checks: "Authentication · permission check · audit context",
-    authority: "Backend remains authoritative",
+    platform: [
+      {
+        id: "overview",
+        question: "Who sees the results?",
+        answer:
+          "Managers checked conversions across the network. Partners tracked how their own offers performed.",
+        name: "Overview",
+        label: "01 / Product system",
+        title: "Two sides of one offer",
+        lead: "A manager configured an offer. A partner chose it and tracked the results.",
+        detail:
+          "I built both interfaces. As business rules changed, I needed to keep the permissions for each role clear, even when one person used both.",
+      },
+      {
+        id: "manager",
+        question: "Who gets the alert?",
+        answer:
+          "The manager does. Opening a partner’s account changes the working view while chat and notifications stay with the original session.",
+        name: "Manager",
+        label: "Manager / Operations",
+        title: "When a partner needed help",
+        lead: "Managers configured products, checked conversion statistics and handled documents and approvals across the partner network.",
+        detail:
+          "Sometimes a manager needed to see the platform exactly as a partner saw it. They could open that partner’s account while keeping their own chat and notifications.",
+      },
+      {
+        id: "partner",
+        question: "Which partner is active?",
+        answer:
+          "Each browser tab remembers its own partner ID. A manager can compare two accounts side by side without switching the other tab.",
+        name: "Partner",
+        label: "Partner / Self-service",
+        title: "What the partner saw",
+        lead: "Partners could complete onboarding and sign documents themselves. They also had access to a quiz, the Academy and support.",
+        detail:
+          "A partner could choose an offer and track its performance. When a manager opened that view, the backend still checked permissions on every request.",
+      },
+      {
+        id: "foundation",
+        question: "What do the bays represent?",
+        answer:
+          "The five bays stand for authentication, routing, UI components, APIs and events. Both interfaces used all five.",
+        name: "Foundation",
+        label: "Shared foundation",
+        title: "Why one application?",
+        lead: "Both teams shipped together and shared authentication, routing, UI components, APIs and events. Separate deployments would have added coordination work.",
+        detail:
+          "I defined how the modules communicated inside one frontend. The tricky part was deciding whose identity to send with each request.",
+      },
+    ],
+    identity: {
+      label: "02 / Request identity",
+      title: "Whose request is it?",
+      lead: "One manager could work as two partners in separate browser tabs. Chat and notifications still belonged to the manager.",
+      detail:
+        "I kept each tab’s partner ID in sessionStorage. For partner requests, the frontend used that ID to look up a short-lived token in memory.",
+      prompt: "Choose a request to trace",
+      origins: ["Tab A", "Manager", "Tab B"],
+      actions: ["View stats", "Open chat", "View stats"],
+      owners: ["Partner 1842", "Manager", "Partner 7291"],
+      routes: [
+        "Tab A → ID 1842 → partner token",
+        "Chat → original session",
+        "Tab B → ID 7291 → partner token",
+      ],
+      backend:
+        "The server authenticates every request, checks permissions and uses both identities for audit context when a manager acts for a partner.",
+    },
     architecture: "03 / Architecture",
     architectureTitle: "Data changed shape at deliberate boundaries.",
     architectureDescription:
@@ -67,39 +102,74 @@ export const cpaCopy = {
       "The diagrams use simplified flows and generalized domain names. They contain no proprietary source code, customer data, or internal system details.",
   },
   ru: {
-    overview: "01 / Устройство продукта",
-    twoProducts: "Два продукта.",
-    oneModel: "Одна платформа.",
-    overviewDescription:
-      "Менеджеры настраивали продукты и проводили согласования. Партнёры выбирали офферы и следили за результатами. Оба интерфейса использовали общую авторизацию, маршрутизацию и компоненты.",
-    surfaces: "Интерфейсы менеджера и партнёра",
-    operations: "01 / Управление",
-    manager: "Интерфейс менеджера",
-    managerDescription:
-      "Управление сетью, настройка продуктов и обработка исключений.",
-    foundation: "Общая основа",
-    foundationParts: "Авторизация · UI · маршруты · API · события",
-    bridge: "Вход от имени партнёра",
-    selfService: "02 / Самообслуживание",
-    partner: "Интерфейс партнёра",
-    partnerDescription:
-      "Поиск офферов, отслеживание результатов и выполнение рабочих задач.",
-    identity: "02 / Главная сложность",
-    identityTitle: "Каждая вкладка работала в контексте своего партнёра",
-    identityDescription:
-      "Менеджер мог работать от имени разных партнёров в нескольких вкладках. Общие уведомления и чат при этом оставались в сессии менеджера.",
-    session: "Исходная сессия",
-    managerIdentity: "Учётная запись менеджера",
-    global: "Общие функции",
-    explicit: "явный контекст",
-    tabA: "Вкладка A",
-    partnerA: "Партнёр 1842",
-    tabB: "Вкладка B",
-    partnerB: "Партнёр 7291",
-    tokenMap: "sessionStorage → таблица токенов",
-    request: "Каждый запрос",
-    checks: "Аутентификация · проверка прав · контекст аудита",
-    authority: "Решение принимает сервер",
+    platform: [
+      {
+        id: "overview",
+        question: "Кто видит результаты?",
+        answer:
+          "Менеджеры следили за конверсиями по всей сети. Партнёры видели результаты своих предложений.",
+        name: "Обзор",
+        label: "01 / Устройство продукта",
+        title: "Один оффер, две роли",
+        lead: "Менеджер настраивал оффер. Партнёр выбирал его и следил за результатами.",
+        detail:
+          "Я разрабатывал оба интерфейса. Бизнес-правила менялись, но права менеджера и партнёра нужно было разграничивать, даже если один человек совмещал обе роли.",
+      },
+      {
+        id: "manager",
+        question: "Кому придёт уведомление?",
+        answer:
+          "Менеджеру. Когда он открывал кабинет партнёра, чат и уведомления оставались привязаны к исходной сессии менеджера.",
+        name: "Менеджер",
+        label: "Менеджер / Работа с партнёрами",
+        title: "Когда партнёру нужна помощь",
+        lead: "Менеджеры настраивали продукты, проверяли статистику конверсий, работали с документами и проводили согласования.",
+        detail:
+          "Иногда менеджеру нужно было увидеть кабинет глазами партнёра. Он мог войти от его имени, сохранив собственный чат и уведомления.",
+      },
+      {
+        id: "partner",
+        question: "Чей кабинет открыт?",
+        answer:
+          "Каждая вкладка хранит свой ID партнёра. Менеджер мог сравнивать два кабинета рядом, не меняя партнёра в соседней вкладке.",
+        name: "Партнёр",
+        label: "Партнёр / Личный кабинет",
+        title: "Что видел партнёр",
+        lead: "Партнёры сами проходили онбординг и подписывали документы. В кабинете им были доступны тест, Академия и поддержка.",
+        detail:
+          "Партнёр выбирал оффер и следил за результатами. Когда в кабинет входил менеджер, сервер по-прежнему проверял права при каждом запросе.",
+      },
+      {
+        id: "foundation",
+        question: "Что означают пять блоков?",
+        answer:
+          "Оба интерфейса использовали пять общих элементов — аутентификацию, маршрутизацию, компоненты интерфейса, API и события.",
+        name: "Основа",
+        label: "Общая основа",
+        title: "Почему одно приложение?",
+        lead: "Мы выпускали оба интерфейса вместе. Оба использовали общую авторизацию, маршрутизацию, компоненты, API и события. Раздельные релизы потребовали бы лишних согласований.",
+        detail:
+          "Я разделил фронтенд на модули и определил, как они взаимодействуют. Сложнее всего было решить, от чьего имени отправлять каждый запрос.",
+      },
+    ],
+    identity: {
+      label: "02 / Контекст запроса",
+      title: "От чьего имени идёт запрос?",
+      lead: "Менеджер мог работать от имени двух партнёров в разных вкладках. Чат и уведомления при этом оставались у менеджера.",
+      detail:
+        "Я сохранял ID партнёра в sessionStorage каждой вкладки. Для запросов от имени партнёра фронтенд по этому ID находил в памяти краткоживущий токен.",
+      prompt: "Выберите запрос и проследите его путь",
+      origins: ["Вкладка A", "Менеджер", "Вкладка B"],
+      actions: ["Статистика", "Открыть чат", "Статистика"],
+      owners: ["Партнёр 1842", "Менеджер", "Партнёр 7291"],
+      routes: [
+        "Вкладка A → ID 1842 → токен партнёра",
+        "Чат → исходная сессия",
+        "Вкладка B → ID 7291 → токен партнёра",
+      ],
+      backend:
+        "Сервер проверяет подлинность каждого запроса и права доступа, а для аудита учитывает, кто и от чьего имени действует.",
+    },
     architecture: "03 / Архитектура",
     architectureTitle: "Как данные проходят через слои",
     architectureDescription:

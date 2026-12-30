@@ -1,7 +1,9 @@
 import * as T from "three";
+import { application } from "./application";
 import { skyline } from "./cutaway-skyline";
+import { workstation } from "./workstation";
 
-export function cutaway(sky: T.Texture) {
+export function cutaway(sky: T.Texture, russian: boolean) {
   const scene = new T.Scene();
   const camera = new T.PerspectiveCamera(32, 1, 0.1, 135);
   let seed = 414;
@@ -145,6 +147,8 @@ export function cutaway(sky: T.Texture) {
       shafts.box(origin, -0.66 - i * 0.64, 1.946, 3.91, 0.072, 0.062, steel);
   }
   const headGeometry = new T.SphereGeometry(1, 8, 6);
+  const desk = workstation(russian);
+  let passage: ReturnType<typeof application> | undefined;
   const wings = [-1, 1].map((side) => {
     const accent = side < 0 ? gold : ice;
     const levels = [0, 1, 2].map((level) => {
@@ -178,19 +182,47 @@ export function cutaway(sky: T.Texture) {
       box(0, -0.04, 1.835, 3.77, 0.012, 0.02, accent);
       box(0, 1.02, 0, 3.74, 0.07, 3.59, ink);
       box(0, 1.055, 0, 3.69, 0.019, 3.54, steel);
-      box(0, 0.52, -1.65, 3.7, 0.96, 0.08, 0x233349);
+      const office = side < 0 && level === 2;
+      if (office) {
+        desk.room.position.set(0, 0.31, -0.68);
+        mesh.add(desk.room);
+        for (let i = -3; i <= 3; i++) {
+          box(i * 0.54 + 0.24, 0.53, -1.62, 0.023, 0.96, 0.04, steel);
+          box(i * 0.54 + 0.25, 0.53, -1.595, 0.004, 0.96, 0.01, edge);
+        }
+        box(0, 0.17, -1.62, 3.7, 0.18, 0.08, ink);
+        for (const x of [-0.54, 0.54]) {
+          box(x, 0.52, -0.65, 0.014, 0.87, 0.018, steel);
+          box(x, 0.52, 0.22, 0.014, 0.87, 0.018, steel);
+          const glass = new T.Mesh(
+            new T.PlaneGeometry(0.87, 0.86),
+            new T.MeshBasicMaterial({
+              color: 0x9bdcff,
+              transparent: true,
+              opacity: 0.085,
+              depthWrite: false,
+              side: T.DoubleSide,
+            }),
+          );
+          glass.rotation.y = Math.PI / 2;
+          glass.position.set(x, 0.52, -0.215);
+          mesh.add(glass);
+        }
+      }
+      if (!office) box(0, 0.52, -1.65, 3.7, 0.96, 0.08, 0x233349);
       for (let i = 0; i < 18; i++) {
         const x = (i - 8.5) * 0.202;
-        box(
-          x,
-          0.53,
-          -1.598,
-          0.185,
-          0.84,
-          0.026,
-          random() < 0.22 ? 0xb37c51 : 0x39556f,
-        );
-        box(x, 0.53, -1.572, 0.012, 0.9, 0.025, ink);
+        if (!office)
+          box(
+            x,
+            0.53,
+            -1.598,
+            0.185,
+            0.84,
+            0.026,
+            random() < 0.22 ? 0xb37c51 : 0x39556f,
+          );
+        if (!office) box(x, 0.53, -1.572, 0.012, 0.9, 0.025, ink);
         box(side * 1.83, 0.54, x, 0.052, 0.96, 0.185, 0x274262);
         box(side * 1.866, 0.54, x, 0.031, 0.96, 0.017, edge);
       }
@@ -252,6 +284,7 @@ export function cutaway(sky: T.Texture) {
         }
         const desks = meeting ? [-0.88, 0.88] : [-1.28, -0.64, 0, 0.64, 1.28];
         for (const x of desks) {
+          if (office && (x === 0 || (z < 0 && Math.abs(x) < 1))) continue;
           const width = meeting ? 1.32 : 0.58;
           box(x, 0.296, z, width, 0.028, 0.36, meeting ? 0xb39472 : 0x89929a);
           for (const s of [-1, 1])
@@ -369,28 +402,117 @@ export function cutaway(sky: T.Texture) {
     scene.add(facade);
     return { side, levels, facade, roof: roof.mesh, conduit: conduit.mesh };
   });
-  const bridge = batch(120);
+  // The bridge meets the finished floor on each side. Its illuminated
+  // handrails lead from operations to self-service as the camera crosses.
+  const bridge = batch(160);
   for (const z of [-0.48, 0.48]) {
     bridge.box(0, 0, z, 1.42, 0.09, 0.07, steel);
-    bridge.box(0, 0.034, z, 1.42, 0.015, 0.075, gold);
-    for (let i = 0; i < 11; i++)
-      bridge.box(i * 0.13 - 0.65, 0.32, z, 0.018, 0.61, 0.022, 0x829caf);
-    bridge.box(0, 0.63, z, 1.42, 0.025, 0.052, ice);
+    bridge.box(0, 0.65, z, 1.42, 0.045, 0.052, edge);
+    for (const side of [-1, 1]) {
+      bridge.box(side * 0.54, 0.32, z, 0.045, 0.63, 0.054, steel);
+      bridge.box(
+        side * 0.54,
+        0.32,
+        z + 0.029,
+        0.012,
+        0.59,
+        0.008,
+        side < 0 ? gold : ice,
+      );
+    }
+    for (let i = -3; i <= 3; i++)
+      bridge.box(i * 0.13, 0.32, z, 0.012, 0.61, 0.018, 0x829caf);
   }
   bridge.box(0, -0.04, 0, 1.4, 0.08, 0.96, steel);
   bridge.box(0, 0.66, 0, 1.4, 0.049, 1.04, steel);
+  for (let i = -5; i <= 5; i++) {
+    bridge.box(i * 0.105, 0.01, 0, 0.099, 0.009, 0.91, 0x496078);
+    bridge.box(i * 0.105, 0.62, 0, 0.016, 0.018, 0.88, 0x8c979e);
+  }
+  const glazing = new T.Mesh(
+    new T.PlaneGeometry(1.12, 0.66),
+    new T.ShaderMaterial({
+      transparent: true,
+      depthWrite: false,
+      uniforms: { crossing: { value: 0 }, travel: { value: 0 } },
+      vertexShader: `varying vec2 pane;
+    void main(){pane=uv;gl_Position=projectionMatrix*modelViewMatrix*vec4(position,1.);}`,
+      fragmentShader: `varying vec2 pane;
+    uniform float crossing,travel;
+    void main(){
+      float x=pane.x;
+      float y=min(pane.y,1.-pane.y);
+      vec3 signal=mix(vec3(1.,.38,.065),vec3(.18,.67,1.),smoothstep(.26,.74,x));
+      float beam=exp(-abs(x-travel)*13.)*crossing;
+      float rail=abs(y-.07);
+      float halo=exp(-rail*22.);
+      vec3 reflection=vec3(.055,.105,.17)*(.68+.32*cos(x*17.+pane.y*4.));
+      vec3 color=reflection+signal*halo*(.86+beam*3.)+vec3(1.,.9,.64)*beam*halo;
+      gl_FragColor=vec4(color,min(1.,.23+halo+beam*.27));
+      #include <colorspace_fragment>
+    }`,
+    }),
+  );
+  glazing.position.set(0, 0.33, 0.495);
+  bridge.mesh.add(glazing);
+  // Five service bays feed the same two risers. The exposed deck stays
+  // attached to the tower shafts while the offices and bridge lift together.
+  const services = batch(180);
+  for (let i = -2; i <= 2; i++) {
+    const x = i * 1.78;
+    services.box(x, 0.13, 0, 1.36, 0.18, 0.59, ink);
+    services.box(x, 0.23, 0, 1.26, 0.023, 0.49, steel);
+    for (let j = -5; j <= 5; j++)
+      services.box(x + j * 0.1, 0.25, 0, 0.05, 0.024, 0.39, 0x69819a);
+    for (const side of [-1, 1]) {
+      const color = side < 0 ? ice : gold;
+      services.box(x, 0.14, side * 0.4, 0.043, 0.036, 0.3, color);
+      services.box(x, 0.093, side * 0.54, 0.045, 0.12, 0.045, color);
+      services.box(x, 0.224, side * 0.3, 1.22, 0.016, 0.018, color);
+    }
+  }
+  const anchor = new T.Vector3();
   const view = new T.Vector3();
   return {
     scene,
-    dispose: () => windows.dispose(),
+    dispose: () => {
+      passage?.scene.traverse((item) => {
+        if (item instanceof T.Mesh) {
+          item.geometry.dispose();
+          if (item.material.map !== desk.screen) item.material.map?.dispose();
+          item.material.dispose();
+          if (item instanceof T.InstancedMesh) item.dispose();
+        }
+      });
+      windows.dispose();
+      desk.dispose();
+    },
     draw(
       renderer: T.WebGLRenderer,
       width: number,
       height: number,
       mobile: boolean,
       open: number,
-      chapter: number,
+      pose: number,
     ) {
+      const chapter = Math.min(3, pose);
+      const entry = Math.min(1, pose - chapter);
+      const focus = T.MathUtils.smoothstep(pose, 4, 4.42);
+      // The display covers the viewport at the cut, even in portrait.
+      const screenDistance = Math.min(0.195, (0.37 * height) / width);
+      if (pose >= 4.42) {
+        passage ??= application(desk.screen);
+        passage.draw(
+          renderer,
+          width,
+          height,
+          mobile,
+          Math.min(1, (pose - 4.42) / 0.58),
+          screenDistance * 10,
+          Math.max(0, pose - 5),
+        );
+        return anchor;
+      }
       // Interpolate adjacent poses, including the return journey.
       const weight = (stop: number) =>
         Math.max(0, 1 - Math.abs(chapter - stop));
@@ -398,15 +520,27 @@ export function cutaway(sky: T.Texture) {
         right = weight(2),
         shared = weight(3);
       const side = right - left;
-      const lift = 0.12 + 0.22 * open + shared * 1.08;
+      const smooth = T.MathUtils.smoothstep;
+      const travel = T.MathUtils.clamp(chapter - 1, 0, 1);
+      const crossing = Math.sin(Math.PI * travel) ** 2;
+      const separation = smooth(shared, 0.18, 0.93);
+      desk.notify(smooth(entry, 0.86, 0.97) * (1 - smooth(focus, 0.38, 0.99)));
+      const rise = smooth(entry, 0, 0.55);
+      const lift = 0.12 + 0.22 * open + separation * 1.37;
+      const wingCenter = 1.9 + 0.53 * open;
+      services.mesh.material.uniforms.power.value = 0.18 + separation * 1.45;
       for (const wing of wings) {
         const dim = wing.side < 0 ? right : left;
-        const x = wing.side * (1.9 + 0.53 * open);
+        const x = wing.side * wingCenter;
         wing.conduit.position.x = x;
         wing.conduit.scale.y = lift;
         wing.levels.forEach((level, i) => {
           level.position.set(x, lift + i * 1.116, 0);
-          level.material.uniforms.power.value = 1 - 0.86 * dim - 0.76 * shared;
+          level.material.uniforms.power.value =
+            1 -
+            0.86 * dim -
+            0.76 * separation +
+            (wing.side < 0 && i === 2 ? 0.76 * rise : 0);
         });
         wing.facade.position.set(x, lift + 1.674, 1.86);
         wing.facade.material.uniforms.reveal.value = T.MathUtils.smoothstep(
@@ -415,31 +549,90 @@ export function cutaway(sky: T.Texture) {
           0.95,
         );
         wing.facade.material.uniforms.power.value =
-          1 - 0.86 * dim - 0.76 * shared;
+          1 - 0.86 * dim - 0.76 * separation;
         wing.roof.position.set(x, lift + 3.32, 0);
       }
-      bridge.mesh.position.y = lift + 1.116;
-      base.mesh.material.uniforms.power.value = 1 + shared * 0.65;
+      bridge.mesh.position.y = lift + 1.116 + 0.078;
+      // Scale from the actual inner slab edges throughout the opening.
+      bridge.mesh.scale.x = (wingCenter - 1.88) / (2.43 - 1.88);
+      glazing.material.uniforms.crossing.value = crossing;
+      glazing.material.uniforms.travel.value = travel;
+      base.mesh.material.uniforms.power.value = 1 + separation * 0.48;
+
+      // Track the middle floor between wings, then descend to the shared
+      // deck. Keep the optical axis square to the bridge at mid-crossing.
       const aspect = width / height;
+      const framing = Math.max(
+        mobile ? 21 : 9.6,
+        (mobile ? 12.4 : 20.8) / aspect,
+      );
+      const approach = left + right;
       const span =
-        Math.max(mobile ? 21 : 9.6, (mobile ? 12.4 : 20.8) / aspect) *
-        (1 - 0.39 * Math.abs(side) - 0.035 * shared);
+        framing *
+        (1 -
+          0.39 * approach -
+          (mobile ? 0.21 : 0.27) * crossing -
+          0.035 * shared);
+      camera.fov = 32;
       const distance = span / (2 * Math.tan((Math.PI * camera.fov) / 360));
-      view.set(side * 2.39, 1.31 + 0.46 * Math.abs(side) - 0.54 * shared, 0);
+      const descent = smooth(shared, 0, 0.76);
+      view.set(
+        side * 2.39,
+        1.31 + 0.46 * approach - 0.42 * descent + 0.24 * separation,
+        0,
+      );
       camera.position
-        .set(0.38 - 0.61 * open + side * 0.13, 0.19 + 0.145 * shared, 0.98)
+        .set(
+          (0.38 - 0.61 * open + side * 0.13) * (1 - crossing) + 0.33 * shared,
+          0.19 - 0.166 * crossing - 0.1 * descent + 0.31 * separation,
+          0.98,
+        )
         .setLength(distance)
         .add(view);
+      // Rise to the top floor before crossing the balustrade. Slow down
+      // over the last metre so the desk stays in frame on the return trip.
+      if (entry > 0) {
+        const floor = lift + 2 * 1.116;
+        const align = smooth(entry, 0, 0.62);
+        const z = camera.position.z;
+        camera.fov += mobile ? 16 * smooth(entry, 0.35, 0.85) : 0;
+        const end = Math.max(0.29, (mobile ? 0.77 : 1.88) / aspect - 0.68);
+        const dolly = smooth(entry, 0.04, 1);
+        camera.position.x =
+          T.MathUtils.lerp(camera.position.x, -wingCenter, align) -
+          0.095 * entry;
+        camera.position.y =
+          T.MathUtils.lerp(camera.position.y, floor + 0.64, align) -
+          0.041 * entry;
+        camera.position.z = T.MathUtils.lerp(z, end, 1 - (1 - dolly) ** 2);
+        view.lerp(anchor.set(-wingCenter, floor + 0.426, -0.68), rise);
+      }
+      camera.near = T.MathUtils.lerp(0.1, 0.01, focus);
+      if (focus > 0) {
+        camera.fov = T.MathUtils.lerp(camera.fov, 48, focus);
+        const center = anchor.set(
+          -wingCenter,
+          lift + 2 * 1.116 + 0.31 + 0.167,
+          -0.68 + 0.0082,
+        );
+        view.lerp(center, focus);
+        camera.position.lerp(center, focus);
+        camera.position.z += screenDistance * focus;
+      }
       camera.lookAt(view);
       camera.setViewOffset(
         width,
         height,
-        mobile ? 0 : -width * 0.204,
-        mobile ? height * 0.176 : 0,
+        mobile ? 0 : -width * (0.204 - 0.022 * rise) * (1 - focus),
+        mobile ? height * 0.176 * (1 - focus) : 0,
         width,
         height,
       );
       renderer.render(scene, camera);
+      // The bridge, each middle office and the central service bay.
+      return anchor
+        .set(side * wingCenter, shared ? 0.25 : lift + 1.55, 0)
+        .project(camera);
     },
   };
 }

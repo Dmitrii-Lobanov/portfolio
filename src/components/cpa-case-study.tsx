@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowRight, ArrowUpRight, ShieldCheck } from "lucide-react";
+import { ArrowRight, ArrowUpRight } from "lucide-react";
 import { CaseStudySectionHeading } from "@/components/case-study-section-heading";
 import * as cpaEnglish from "@/content/case-studies/cpa";
 import { cpaRussian } from "@/content/case-studies/cpa.ru";
 import { cpaCopy } from "@/content/case-studies/cpa-copy";
+import { IdentityTrace } from "./digital-city/identity-trace";
 
 export function CpaCaseStudy({ russian = false }: { russian?: boolean } = {}) {
   const copy = cpaCopy[russian ? "ru" : "en"];
@@ -10,45 +11,7 @@ export function CpaCaseStudy({ russian = false }: { russian?: boolean } = {}) {
     russian ? cpaRussian : cpaEnglish;
   return (
     <>
-      <section className="route-section cpa-identity-section">
-        <CaseStudySectionHeading
-          eyebrow={copy.identity}
-          title={copy.identityTitle}
-          description={copy.identityDescription}
-        />
-
-        <div className="identity-diagram">
-          <div className="identity-origin">
-            <ShieldCheck aria-hidden="true" />
-            <span>{copy.session}</span>
-            <strong>{copy.managerIdentity}</strong>
-            <small>{copy.global}</small>
-          </div>
-          <div className="identity-rail" aria-hidden="true">
-            <i />
-            <span>{copy.explicit}</span>
-            <i />
-          </div>
-          <div className="identity-tabs">
-            <article>
-              <span>{copy.tabA}</span>
-              <strong>{copy.partnerA}</strong>
-              <small>{copy.tokenMap}</small>
-            </article>
-            <article>
-              <span>{copy.tabB}</span>
-              <strong>{copy.partnerB}</strong>
-              <small>{copy.tokenMap}</small>
-            </article>
-          </div>
-          <ArrowDown className="identity-arrow" aria-hidden="true" />
-          <div className="identity-request">
-            <span>{copy.request}</span>
-            <strong>{copy.checks}</strong>
-            <span>{copy.authority}</span>
-          </div>
-        </div>
-      </section>
+      <IdentityTrace copy={copy.identity} />
 
       <section className="case-study-surface cpa-architecture-section">
         <div className="cpa-section-heading">

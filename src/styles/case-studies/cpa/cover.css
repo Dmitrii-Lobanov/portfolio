@@ -124,26 +124,11 @@
   border-radius: 9px;
   box-shadow: 0 0 16px rgba(54, 195, 209, 0.32);
 }
-.identity-diagram,
 .cpa-decision-grid article {
   box-shadow:
     0 9px 0 rgba(39, 106, 117, 0.09),
     0 24px 50px rgba(9, 39, 48, 0.06),
     inset 0 1px 0 #fff;
-}
-.identity-origin {
-  box-shadow:
-    0 10px 0 #071f28,
-    0 22px 35px rgba(7, 31, 40, 0.22);
-}
-.identity-tabs article {
-  box-shadow:
-    0 5px 0 rgba(39, 106, 117, 0.1),
-    inset 0 1px 0 #fff;
-  transition: transform 0.3s ease;
-}
-.identity-tabs article:hover {
-  transform: translateX(7px);
 }
 .cpa-data-flow article {
   border-color: rgba(31, 91, 104, 0.18);
