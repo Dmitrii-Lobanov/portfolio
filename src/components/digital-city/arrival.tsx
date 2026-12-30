@@ -1,6 +1,6 @@
 "use client";
 import { ArrowDown } from "lucide-react";
-import { type ReactNode, useEffect, useRef, useState } from "react";
+import { type ReactNode, useEffect, useRef } from "react";
 
 export function Arrival({
   children,
@@ -9,9 +9,8 @@ export function Arrival({
 }: {
   children: ReactNode;
   russian: boolean;
-  panels: { name: string; body: ReactNode }[];
+  panels: { id: string; name: string; body: ReactNode }[];
 }) {
-  const [selected, select] = useState(0);
   const ref = useRef<HTMLElement>(null);
   useEffect(() => {
     const route = ref.current;
@@ -47,7 +46,7 @@ export function Arrival({
     };
   }, []);
   return (
-    <section ref={ref} className="arrival" data-selection={selected}>
+    <section ref={ref} className="arrival">
       <div className="arrival-stage" aria-hidden="true">
         <canvas />
       </div>
@@ -63,31 +62,26 @@ export function Arrival({
         id="platform"
         aria-label={russian ? "Устройство продукта" : "Product system"}
       >
+        {panels.map(({ id }, index) => (
+          <span
+            className="platform-stop"
+            key={id}
+            id={id}
+            style={{ top: `calc(var(--step) * ${index})` }}
+          />
+        ))}
         <div className="platform-story">
-          <nav
-            aria-label={russian ? "Части платформы" : "Explore the platform"}
-          >
-            {panels.map(({ name }, index) => (
-              <button
-                type="button"
-                key={name}
-                aria-pressed={selected === index}
-                aria-controls={`platform-${index}`}
-                onClick={() => select(index)}
-              >
-                {name}
-              </button>
+          <nav aria-label={russian ? "Главы раздела" : "Product chapters"}>
+            {panels.map(({ name, id }, index) => (
+              <a key={id} href={`#${id}`} aria-label={name}>
+                <span>{name}</span>
+                {String(index + 1).padStart(2, "0")}
+              </a>
             ))}
           </nav>
-          <div aria-live="polite">
-            {panels.map(({ name, body }, index) => (
-              <article
-                key={name}
-                id={`platform-${index}`}
-                data-current={index === selected}
-              >
-                {body}
-              </article>
+          <div className="platform-copy">
+            {panels.map(({ id, body }) => (
+              <article key={id}>{body}</article>
             ))}
           </div>
         </div>

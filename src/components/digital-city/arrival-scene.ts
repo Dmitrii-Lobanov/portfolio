@@ -206,6 +206,13 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   if (!platform) throw new Error("Missing platform section");
   const story = platform.querySelector<HTMLElement>(".platform-story");
   if (!story) throw new Error("Missing platform copy");
+  const stops = Array.from(
+    platform.querySelectorAll<HTMLElement>(".platform-stop"),
+  );
+  const chapters = Array.from(story.querySelectorAll("article"));
+  const markers = Array.from(story.querySelectorAll("nav a"));
+  let chapter = 0,
+    current = -1;
   const interior = cutaway(city.backdrop.map);
   // Finish the handoff even if scrolling stops at the scene boundary.
   let handoff = 0;
@@ -231,10 +238,39 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     canvas.style.filter = transitioning
       ? `brightness(${1 - 0.9 * Math.sin(Math.PI * handoff) ** 2})`
       : "";
+    // Native anchors and the camera use the same measured chapter distances.
+    const delta = now - last;
+    const stride = Math.max(1, stops[1].offsetTop);
+    // Give long translations or zoomed text room to scroll before leaving
+    // a chapter. Shorter compositions remain completely still.
+    const extra = Math.max(0, story.offsetHeight - height);
+    const distance = Math.max(0, -platformTop);
+    const stop = Math.min(chapters.length - 1, Math.floor(distance / stride));
+    const within = distance - stop * stride;
+    const position = Math.min(
+      chapters.length - 1,
+      stop + Math.max(0, within - extra) / Math.max(1, stride - extra),
+    );
+    chapter = reduced.matches
+      ? Math.round(position)
+      : T.MathUtils.lerp(chapter, position, 1 - Math.exp(-delta / 72));
+    const active = Math.round(chapter);
+    if (active !== current) {
+      chapters.forEach((article, i) => {
+        article.toggleAttribute("data-current", i === active);
+        if (i === active) markers[i].setAttribute("aria-current", "step");
+        else markers[i].removeAttribute("aria-current");
+      });
+      current = active;
+    }
+    const start = Math.floor(chapter);
+    const pose = start + smooth(chapter - start, 0.21, 0.79);
+    const readOffset = Math.min(extra, Math.max(0, distance - active * stride));
+    story.style.setProperty("--read-offset", `${-readOffset}px`);
     const pin = reduced.matches
       ? 0
       : Math.min(height * 0.6, Math.max(0, platformTop));
-    const crop = Math.max(0, 88 - platformTop - pin - story.offsetTop);
+    const crop = Math.max(0, 88 - platformTop + pin - story.offsetTop);
     platform.style.setProperty("--pin", `${-pin}px`);
     platform.style.setProperty("--crop", `${crop}px`);
     platform.toggleAttribute(
@@ -248,7 +284,6 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     const target = reduced.matches
       ? 0
       : T.MathUtils.clamp((-rect.top - overflow) / travel, 0, 1);
-    const delta = now - last;
     if (open === 0 && delta < 30 && Math.abs(target - progress) < 0.0001) {
       schedule();
       return;
@@ -311,17 +346,9 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       uniforms.stern.value = city.animate(seconds);
       renderer.render(scene, camera);
     }
-    let moving = false;
+    const moving = Math.abs(chapter - position) > 0.0001;
     if (handoff >= 0.5) {
-      moving = interior.draw(
-        renderer,
-        width,
-        height,
-        mobile,
-        open,
-        Number(route.dataset.selection),
-        reduced.matches ? 1 : 1 - Math.exp(-Math.min(delta, 45) / 145),
-      );
+      interior.draw(renderer, width, height, mobile, open, pose);
     }
     if (!route.dataset.ready) route.dataset.ready = "true";
     if (
@@ -333,22 +360,22 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   function schedule() {
     if (visible && !frame) frame = requestAnimationFrame(render);
   }
-  function resize() {
+  const resize = () => {
+    platform.style.setProperty(
+      "--overflow",
+      `${Math.max(0, story.offsetHeight - canvas.clientHeight)}px`,
+    );
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, narrow.matches ? 1.35 : 1.6),
     );
     renderer.setSize(canvas.clientWidth, canvas.clientHeight, false);
     last = -Infinity;
     schedule();
-  }
+  };
   const size = new ResizeObserver(resize);
   size.observe(canvas);
   size.observe(intro);
-  const selection = new MutationObserver(schedule);
-  selection.observe(route, {
-    attributes: true,
-    attributeFilter: ["data-selection"],
-  });
+  size.observe(story);
   const observer = new IntersectionObserver(([entry]) => {
     visible = entry.isIntersecting;
     if (visible) resize();
@@ -359,7 +386,7 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   return () => {
     observer.disconnect();
     size.disconnect();
-    selection.disconnect();
+
     window.removeEventListener("scroll", schedule);
     reduced.removeEventListener("change", resize);
     cancelAnimationFrame(frame);
@@ -368,6 +395,7 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     canvas.style.removeProperty("filter");
     route.style.removeProperty("--shade");
     platform.removeAttribute("data-waiting");
+    platform.style.removeProperty("--overflow");
     interior.dispose();
     for (const world of [scene, interior.scene])
       world.traverse((item) => {

@@ -379,9 +379,7 @@ export function cutaway(sky: T.Texture) {
   }
   bridge.box(0, -0.04, 0, 1.4, 0.08, 0.96, steel);
   bridge.box(0, 0.66, 0, 1.4, 0.049, 1.04, steel);
-  const focus = new T.Vector3(),
-    target = new T.Vector3(),
-    view = new T.Vector3();
+  const view = new T.Vector3();
   return {
     scene,
     dispose: () => windows.dispose(),
@@ -391,12 +389,14 @@ export function cutaway(sky: T.Texture) {
       height: number,
       mobile: boolean,
       open: number,
-      index: number,
-      blend: number,
+      chapter: number,
     ) {
-      target.set(index === 1 ? 1 : 0, index === 2 ? 1 : 0, index === 3 ? 1 : 0);
-      focus.lerp(target, blend);
-      const { x: left, y: right, z: shared } = focus;
+      // Interpolate adjacent poses, including the return journey.
+      const weight = (stop: number) =>
+        Math.max(0, 1 - Math.abs(chapter - stop));
+      const left = weight(1),
+        right = weight(2),
+        shared = weight(3);
       const side = right - left;
       const lift = 0.12 + 0.22 * open + shared * 1.08;
       for (const wing of wings) {
@@ -440,7 +440,6 @@ export function cutaway(sky: T.Texture) {
         height,
       );
       renderer.render(scene, camera);
-      return focus.distanceToSquared(target) > 0.00001;
     },
   };
 }

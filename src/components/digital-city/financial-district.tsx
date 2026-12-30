@@ -37,6 +37,7 @@ export function FinancialDistrict({
       russian={russian}
       panels={[
         {
+          id: "platform-overview",
           name: russian ? "Обзор" : "Overview",
           body: (
             <>
@@ -47,14 +48,11 @@ export function FinancialDistrict({
                 {c.oneModel}
               </h2>
               <p>{c.overviewDescription}</p>
-              <div className="platform-key">
-                <span>{c.manager}</span>
-                <span>{c.partner}</span>
-              </div>
             </>
           ),
         },
         {
+          id: "platform-manager",
           name: russian ? "Менеджер" : "Manager",
           body: wing(
             c.operations,
@@ -64,6 +62,7 @@ export function FinancialDistrict({
           ),
         },
         {
+          id: "platform-partner",
           name: russian ? "Партнёр" : "Partner",
           body: wing(
             c.selfService,
@@ -73,6 +72,7 @@ export function FinancialDistrict({
           ),
         },
         {
+          id: "platform-foundation",
           name: russian ? "Основа" : "Foundation",
           body: (
             <>

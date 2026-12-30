@@ -13,3 +13,5 @@ Open proposals include renderer, asset pipeline, optional drag controls, additio
 - D06 — User approved the Phase 2 visual direction at `98a5181`. Use the [gold waterfront](references/phase-2/gold1280.png) as the prototype lighting and skyline baseline. Device validation remains separate.
 
 - D07 — Prioritize continuous native scroll through the city after user feedback on Leonov Care. Set aside the static supporting layouts and pause the previous phase order until the two-district journey has been reviewed.
+
+- D08 — Use guided storytelling with optional exploration for Digital City cases. Visitors should see the complete story through native scrolling, with accessible chapter links for direct access. This replaces the tabbed Tinkoff cutaway after review. See the [case study principles](../../skills/digital-city/SKILL.md).
