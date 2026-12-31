@@ -47,3 +47,15 @@ Chrome checks covered the session link, forward scroll, reverse chapter navigati
 Start at /en/work/cpa-platform#platform-parallel or /ru/work/cpa-platform#platform-parallel. Stop 09 illustrates a hypothetical shared ID overwrite. The chambers keep the intended IDs while the overhead readouts show the request context. At 10 the readouts separate. Key symbols represent short-lived tokens resolved in memory using each tab’s partner ID from sessionStorage. The manager’s connections remain intact. No credentials or real requests are involved.
 
 Chrome checks covered repeated forward and reverse travel, keyboard and emulated touch navigation, and ten readable articles after WebGL loss at 1501 × 757 EN, 1280 × 720 RU, 390 × 844 EN and RU, and 320 × 568 RU with reduced motion. Chapter links use shorter targets on small screens to keep all ten in view. TypeScript, scoped Biome and diff checks passed. Physical phone and production frame rates remain unverified. Await review before 6.1c.6.
+
+## 6.1c.6 · Interactive request simulation
+
+Start at /en/work/cpa-platform#platform-simulation or /ru/work/cpa-platform#platform-simulation. Chapter 11 lets visitors trigger partner statistics, manager chat and notifications individually or together. Each action has its own animation clock. The text result identifies the owner even with reduced motion. All requests are illustrative and local. The original trace is still below the chamber pending the final authority and polish pass.
+
+Chrome checks at 1501 × 757 EN, 1280 × 720 RU, 390 × 844 EN and RU, and 320 × 568 RU with reduced motion covered direct entry, concurrent actions, keyboard and touch emulation, reverse navigation and eleven readable articles after WebGL loss. Fixed the narrow direct link and verified zero scroll displacement on running all four. Scoped Biome, TypeScript and diff checks passed. Physical phones and production frame rates remain unverified. Await review before 6.1c.7.
+
+## 6.1c.7 · Backend authority and polish
+
+Start at /en/work/cpa-platform#platform-simulation or /ru/work/cpa-platform#platform-simulation. Scroll from 11 to 12 to follow tab A to the server decision. Toggle simulated view permission for partner 1842. The actor and partner stay fixed while the response changes. This is a local illustration with no real authorization calls. The original #identity link now targets the integrated simulation, replacing the duplicate diagram.
+
+Chrome checks covered both outcomes, reverse navigation, the four-request simulation and twelve readable articles after WebGL loss at 1501 × 757 EN, 1280 × 720 RU, 390 × 844 in both languages and 320 × 568 RU with reduced motion. Rechecked the legacy link with WebGL disabled and scripts disabled at 320 × 568 RU after correcting fallback scroll position. TypeScript, scoped Biome and diff checks passed. Physical phones and production frame rates remain unverified. Await local review before 6.1d.

@@ -494,6 +494,9 @@ export function cutaway(sky: T.Texture, russian: boolean) {
       mobile: boolean,
       open: number,
       pose: number,
+      requests: readonly number[],
+      allowed: boolean,
+      elapsed: number,
     ) {
       const chapter = Math.min(3, pose);
       const entry = Math.min(1, pose - chapter);
@@ -501,7 +504,7 @@ export function cutaway(sky: T.Texture, russian: boolean) {
       // The display covers the viewport at the cut, even in portrait.
       const screenDistance = Math.min(0.195, (0.37 * height) / width);
       if (pose >= 4.42) {
-        passage ??= application(desk.screen);
+        passage ??= application(desk.screen, russian);
         passage.draw(
           renderer,
           width,
@@ -510,6 +513,9 @@ export function cutaway(sky: T.Texture, russian: boolean) {
           Math.min(1, (pose - 4.42) / 0.58),
           screenDistance * 10,
           Math.max(0, pose - 5),
+          requests,
+          allowed,
+          elapsed,
         );
         return anchor;
       }

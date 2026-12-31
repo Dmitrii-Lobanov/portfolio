@@ -1,11 +1,17 @@
 import * as T from "three";
+import { authority } from "./authority";
 import { partnerContexts } from "./partner-contexts";
 import { requestRouting } from "./request-routing";
+import { requestSignals } from "./request-signals";
+import { architecture } from "./response-architecture";
 import { sessionCore } from "./session-core";
 
 // Ten scene units per workstation unit. Match the physical display before
 // moving either half, so reversing the scroll also restores the same pixels.
-export function application(screen: T.Texture) {
+export function application(screen: T.Texture, russian: boolean) {
+  let response: ReturnType<typeof architecture> | undefined;
+  let gate: ReturnType<typeof authority> | undefined;
+  let signals: ReturnType<typeof requestSignals> | undefined;
   let routing: ReturnType<typeof requestRouting> | undefined;
   let partners: ReturnType<typeof partnerContexts> | undefined;
   let core: ReturnType<typeof sessionCore> | undefined;
@@ -199,6 +205,9 @@ export function application(screen: T.Texture) {
       progress: number,
       initialDistance: number,
       arrival: number,
+      requests: readonly number[],
+      allowed: boolean,
+      elapsed: number,
     ) {
       const smooth = T.MathUtils.smoothstep;
       material.uniforms.travel.value = smooth(progress, 0.18, 0.96);
@@ -223,6 +232,17 @@ export function application(screen: T.Texture) {
         core.group.add(routing.group);
       }
       routing?.update(route);
+      if (core && route > 2 && !signals) {
+        signals = requestSignals();
+        core.group.add(signals.group);
+      }
+      signals?.show(requests);
+      const decision = Math.max(0, route - 3);
+      if (core && decision > 0 && !gate) {
+        gate = authority();
+        core.group.add(gate.group);
+      }
+      gate?.update(decision, allowed);
       const open = smooth(progress, 0, 0.37);
       shutters.forEach((mesh, i) => {
         mesh.visible = open < 1;
@@ -265,6 +285,7 @@ export function application(screen: T.Texture) {
       const wide = Math.max(48, (2 * Math.atan(span / 24) * 180) / Math.PI);
       camera.position.z = T.MathUtils.lerp(camera.position.z, -18, reveal);
       camera.fov = T.MathUtils.lerp(camera.fov, wide, reveal);
+      camera.position.y -= 1.48 * smooth(decision, 0, 0.82);
       camera.setViewOffset(
         width,
         height,
@@ -273,6 +294,23 @@ export function application(screen: T.Texture) {
         width,
         height,
       );
+      const journey = Math.max(0, decision - 1);
+      if (journey && !response) {
+        response = architecture(russian);
+        scene.add(response.group);
+      }
+      const frameHeight = 8 * Math.tan((camera.fov * Math.PI) / 360);
+      response?.update(
+        journey,
+        Math.min(
+          frameHeight * (mobile ? (height < 760 ? 0.26 : 0.32) : 0.65),
+          frameHeight * aspect * (mobile ? 0.56 : 0.3),
+        ),
+        elapsed,
+      );
+      if (response && mobile && height < 760)
+        response.group.position.y +=
+          frameHeight * 0.043 * smooth(journey, 0, 1);
       renderer.render(scene, camera);
     },
   };

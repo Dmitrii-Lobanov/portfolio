@@ -1,12 +1,22 @@
 import type { ReactNode } from "react";
 import { cpaCopy } from "@/content/case-studies/cpa-copy";
+import { architecturePanels } from "./architecture-panels";
 import { Arrival } from "./arrival";
+import { IdentityTrace } from "./identity-trace";
+import { onboardingPanels } from "./onboarding-panels";
+import { performancePanels } from "./performance-panels";
+import { releasePanels } from "./release-panels";
+import { RequestSimulation } from "./request-simulation";
 
 export function FinancialDistrict({
   children,
+  outcome,
+  article,
   russian,
 }: {
   children: ReactNode;
+  outcome: string;
+  article?: string;
   russian: boolean;
 }) {
   const { platform } = cpaCopy[russian ? "ru" : "en"];
@@ -176,10 +186,34 @@ export function FinancialDistrict({
       </>
     ),
   };
+  const simulation = {
+    id: "platform-simulation",
+    name: russian ? "Симуляция" : "Simulation",
+    body: <RequestSimulation russian={russian} />,
+  };
+  const authority = {
+    id: "platform-authority",
+    name: russian ? "Права доступа" : "Backend authority",
+    body: <IdentityTrace russian={russian} />,
+  };
   return (
     <Arrival
       russian={russian}
-      panels={[...panels, office, passage, core, parallel, risk, resolution]}
+      panels={[
+        ...panels,
+        office,
+        passage,
+        core,
+        parallel,
+        risk,
+        resolution,
+        simulation,
+        authority,
+        ...architecturePanels(russian),
+        ...onboardingPanels(russian),
+        ...performancePanels(russian),
+        ...releasePanels(russian, outcome, article),
+      ]}
     >
       {children}
     </Arrival>

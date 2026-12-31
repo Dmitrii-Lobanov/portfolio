@@ -81,7 +81,11 @@ export default async function ProjectPage({ params }: Props) {
       className={cn("route-main project-detail", presentation.mainClassName)}
     >
       {project.slug === "cpa-platform" ? (
-        <FinancialDistrict russian={russian}>
+        <FinancialDistrict
+          russian={russian}
+          outcome={copy.outcome}
+          article={project.article}
+        >
           <div className="arrival-copy">
             <Link href={russian ? "/ru/work" : "/en/work"}>
               <ArrowLeft size={15} />
@@ -162,30 +166,34 @@ export default async function ProjectPage({ params }: Props) {
 
       <CaseStudy russian={russian} />
 
-      <section className={cn("project-outcome", presentation.outcomeClassName)}>
-        <p className="eyebrow eyebrow-light">
-          {presentation.outcomeStep} / {russian ? "Результат" : "Outcome"}
-        </p>
-        <h2>{copy.outcome}</h2>
-        {OutcomeDetail && <OutcomeDetail russian={russian} />}
-        <div className="project-actions">
-          {project.demo && (
-            <ExternalAction href={project.demo}>
-              {russian ? "Открыть приложение" : "Open live product"}
-            </ExternalAction>
-          )}
-          {project.repository && (
-            <ExternalAction href={project.repository}>
-              {russian ? "Посмотреть исходный код" : "View source"}
-            </ExternalAction>
-          )}
-          {project.article && (
-            <ExternalAction href={project.article}>
-              {russian ? "Читать полный разбор (EN)" : "Read full study"}
-            </ExternalAction>
-          )}
-        </div>
-      </section>
+      {project.slug !== "cpa-platform" && (
+        <section
+          className={cn("project-outcome", presentation.outcomeClassName)}
+        >
+          <p className="eyebrow eyebrow-light">
+            {presentation.outcomeStep} / {russian ? "Результат" : "Outcome"}
+          </p>
+          <h2>{copy.outcome}</h2>
+          {OutcomeDetail && <OutcomeDetail russian={russian} />}
+          <div className="project-actions">
+            {project.demo && (
+              <ExternalAction href={project.demo}>
+                {russian ? "Открыть приложение" : "Open live product"}
+              </ExternalAction>
+            )}
+            {project.repository && (
+              <ExternalAction href={project.repository}>
+                {russian ? "Посмотреть исходный код" : "View source"}
+              </ExternalAction>
+            )}
+            {project.article && (
+              <ExternalAction href={project.article}>
+                {russian ? "Читать полный разбор (EN)" : "Read full study"}
+              </ExternalAction>
+            )}
+          </div>
+        </section>
+      )}
       <SiteFooter locale={russian ? "ru" : "en"} />
     </main>
   );

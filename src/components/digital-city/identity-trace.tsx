@@ -1,87 +1,43 @@
 "use client";
+import { useState } from "react";
 
-import { ChartNoAxesColumn, MessagesSquare, ShieldCheck } from "lucide-react";
-import { useEffect, useState } from "react";
-import type { cpaCopy } from "@/content/case-studies/cpa-copy";
-
-const paths = [
-  "M50 0 V18 C50 59 150 35 150 80",
-  "M150 0 V80",
-  "M250 0 V18 C250 59 150 35 150 80",
-];
-
-export function IdentityTrace({
-  copy,
-}: {
-  copy: (typeof cpaCopy)["en" | "ru"]["identity"];
-}) {
-  const [trace, setTrace] = useState({ source: 0, run: 0 });
-  const [ready, setReady] = useState(false);
-  useEffect(() => setReady(true), []);
-  const { source, run } = trace;
+export function IdentityTrace({ russian }: { russian: boolean }) {
+  const [allowed, setAllowed] = useState(true);
   return (
-    <section
-      id="identity"
-      aria-labelledby="identity-title"
-      className="identity-scene"
-    >
-      <div>
-        <p className="arrival-label">{copy.label}</p>
-        <h2 id="identity-title">{copy.title}</h2>
-        <p>{copy.lead}</p>
-        <p>{copy.detail}</p>
-      </div>
-      <div className="identity-trace" data-manager={source === 1}>
-        <fieldset>
-          <legend>{copy.prompt}</legend>
-          <div className="identity-sources">
-            {copy.origins.map((origin, i) => {
-              const Icon = i === 1 ? MessagesSquare : ChartNoAxesColumn;
-              return (
-                <button
-                  key={origin}
-                  type="button"
-                  disabled={!ready}
-                  aria-pressed={i === source}
-                  onClick={() =>
-                    setTrace(({ run }) => ({ source: i, run: run + 1 }))
-                  }
-                >
-                  <span>{origin}</span>
-                  <Icon size={24} aria-hidden="true" />
-                  <strong>{copy.actions[i]}</strong>
-                  <small>{["1842", "●", "7291"][i]}</small>
-                </button>
-              );
-            })}
-          </div>
-        </fieldset>
-        <svg
-          className="identity-lines"
-          aria-hidden="true"
-          viewBox="0 0 300 80"
-          preserveAspectRatio="none"
+    <>
+      <p className="arrival-label">
+        {russian ? "02 / Сервер · Симуляция" : "02 / Backend · Simulation"}
+      </p>
+      <h2>{russian ? "Решение за сервером" : "The server decides"}</h2>
+      <p>
+        {russian
+          ? "Вкладка A запрашивает статистику партнёра 1842. Сервер проверяет подлинность запроса и права."
+          : "Tab A requests statistics for partner 1842. The server authenticates the request and checks permissions."}
+      </p>
+      <p>
+        {russian
+          ? "Для аудита сервер учитывает, кто действует и от чьего имени."
+          : "The audit context identifies both the manager making the request and the partner they represent."}
+      </p>
+      <div className="authority-control">
+        <button
+          type="button"
+          aria-pressed={allowed}
+          onClick={() => setAllowed(!allowed)}
         >
-          {paths.map((path) => (
-            <path key={path} d={path} />
-          ))}
-          <path d={paths[source]} className="identity-active" />
-          {run > 0 && (
-            <path
-              key={run}
-              pathLength="100"
-              className="identity-pulse"
-              d={paths[source]}
-            />
-          )}
-        </svg>
-        <div className="identity-result" aria-live="polite" aria-atomic="true">
-          <ShieldCheck aria-hidden="true" />
-          <strong>{copy.owners[source]}</strong>
-          <span>{copy.routes[source]}</span>
-        </div>
-        <p>{copy.backend}</p>
+          {russian ? "Просмотр" : "View permission"}
+          <span aria-hidden="true" />
+        </button>
+        <output aria-live="polite">
+          {allowed
+            ? russian
+              ? "Разрешён"
+              : "Access granted"
+            : russian
+              ? "Запрещён"
+              : "Access denied"}
+        </output>
       </div>
-    </section>
+    </>
   );
 }

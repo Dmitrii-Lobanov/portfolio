@@ -219,24 +219,84 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     point.hidden = true;
   }
   const chapters = Array.from(story.querySelectorAll("article"));
-  const markers = Array.from(story.querySelectorAll("nav a"));
+  const markers = Array.from(
+    story.querySelectorAll<HTMLAnchorElement>(".chapter-index a"),
+  );
+  const previous = story.querySelector<HTMLAnchorElement>(".chapter-prev");
+  const next = story.querySelector<HTMLAnchorElement>(".chapter-next");
+  const counter = story.querySelector(".chapter-number");
+  function jump() {
+    // An index jump should not fly through unrelated chapters.
+    last = -Infinity;
+    schedule();
+  }
+  for (const marker of markers) marker.addEventListener("click", jump);
+
+  let pinned = false;
   let chapter = 0,
     current = -1;
   const interior = cutaway(city.backdrop.map, route.lang === "ru");
+  const demo = story.querySelector<HTMLElement>(".request-simulation");
+  const permission = story.querySelector<HTMLButtonElement>(
+    ".authority-control button",
+  );
+  permission?.addEventListener("click", schedule);
+  const result = demo?.querySelector("output");
+  const actions = Array.from(
+    story.querySelectorAll<HTMLButtonElement>(".request-actions button"),
+  );
+  const starts = actions.map(() => -Infinity);
+  const requests = actions.map(() => -1);
+  const duration = 1500;
+  function run(event: MouseEvent) {
+    const button =
+      event.target instanceof Element ? event.target.closest("button") : null;
+    if (!button || !result) return;
+    const now = performance.now();
+    const all = button.classList.contains("request-run");
+    actions.forEach((action, i) => {
+      if (all || action === button) starts[i] = now;
+      else if (reduced.matches || now - starts[i] >= duration)
+        starts[i] = -Infinity;
+    });
+    result.textContent = actions
+      .filter((_, i) => Number.isFinite(starts[i]))
+      .map((action) => action.dataset.result)
+      .join(" · ");
+    schedule();
+  }
+  demo?.addEventListener("click", run);
+  const replays = Array.from(
+    story.querySelectorAll<HTMLButtonElement>(".metric-replay"),
+  );
+  let replayStart = -Infinity;
+  function replay() {
+    replayStart = Number.isFinite(replayStart) ? -Infinity : performance.now();
+    schedule();
+  }
+  for (const button of replays) button.addEventListener("click", replay);
   const initialHash = location.hash;
   const linkedStop =
     stops.find((stop) => stop.id === initialHash.slice(1)) ??
     (initialHash === "#identity" ? document.getElementById("identity") : null);
   // Finish the handoff even if scrolling stops at the scene boundary.
-  let handoff = 0;
+  let handoff = 0,
+    exit = 0;
   const smooth = T.MathUtils.smoothstep;
   const render = (now: number) => {
     frame = 0;
     if (!visible) return;
-    const rect = route.getBoundingClientRect();
     const width = canvas.clientWidth,
       height = canvas.clientHeight;
+    // Scroll events can precede ResizeObserver when the browser clamps scrollY.
+    // Keep the previous chapter until the new anchors have been measured.
+    if (width !== lastWidth || height !== lastHeight) {
+      resize();
+      return;
+    }
+    const rect = route.getBoundingClientRect();
     const platformTop = platform.getBoundingClientRect().top;
+    pinned = platformTop <= 1 && rect.bottom >= height - 1;
     const remaining = platformTop / height;
     const open = reduced.matches
       ? Number(remaining < 0.52)
@@ -251,16 +311,13 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
         ? destination
         : T.MathUtils.clamp(handoff + (destination ? step : -step), 0, 1);
     const transitioning = handoff !== destination;
-    canvas.style.filter = transitioning
-      ? `brightness(${1 - 0.9 * Math.sin(Math.PI * handoff) ** 2})`
-      : "";
     // Native anchors and the camera use the same measured chapter distances.
 
     // Give long translations or zoomed text room to scroll before leaving
     // a chapter. Shorter compositions remain completely still.
     const extra = Math.max(0, story.offsetHeight - height);
     const distance = Math.max(0, -platformTop);
-    // The longer camera moves span two steps. Measure the same anchors
+    // The longer camera moves span more distance. Measure the same anchors
     // used by chapter links, including any extra space for text zoom.
     let stop = 0;
     while (stop + 1 < stops.length && distance >= stops[stop + 1].offsetTop)
@@ -276,11 +333,25 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       : T.MathUtils.lerp(chapter, position, 1 - Math.exp(-delta / 72));
     const active = Math.round(chapter);
     if (active !== current) {
+      replayStart = -Infinity;
+      if (counter) counter.textContent = String(active + 1).padStart(2, "0");
+      if (previous) {
+        previous.href = markers[active - 1]?.hash ?? "#platform";
+        previous.hidden = active === 0;
+      }
+      if (next) {
+        next.href = markers[active + 1]?.hash ?? "#platform";
+        next.hidden = active === markers.length - 1;
+      }
       chapters.forEach((article, i) => {
         article.toggleAttribute("data-current", i === active);
+        article.inert = i !== active;
+
         if (i === active) markers[i].setAttribute("aria-current", "step");
         else markers[i].removeAttribute("aria-current");
       });
+      starts.fill(-Infinity);
+      if (result) result.textContent = "";
       current = active;
     }
     const start = Math.floor(chapter);
@@ -288,11 +359,30 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       chapter > 3
         ? start + T.MathUtils.clamp((chapter - start - 0.1) / 0.8, 0, 1)
         : start + smooth(chapter - start, 0.21, 0.79);
+    // Match the illuminated release ring to the facade, then widen to the waterfront.
+    const closing = Number(pose >= 23.5);
+    exit =
+      reduced.matches || !Number.isFinite(last)
+        ? closing
+        : T.MathUtils.clamp(exit + (closing ? step : -step), 0, 1);
+    const exterior = exit >= 0.5;
+    const dim = transitioning ? handoff : exit;
+    canvas.style.filter =
+      dim > 0 && dim < 1
+        ? `brightness(${1 - 0.9 * Math.sin(Math.PI * dim) ** 2})`
+        : "";
     const transit = pose >= 3 && pose < 7 ? pose - Math.floor(pose) : 0;
     const entering = transit > 0.01 && transit < (pose < 4 ? 0.92 : 0.94);
     platform.toggleAttribute("data-entering", entering);
     const readOffset = Math.min(
       extra,
+      Math.max(
+        0,
+        chapters[active].offsetTop +
+          chapters[active].offsetHeight -
+          height +
+          24,
+      ),
       Math.max(0, distance - stops[active].offsetTop),
     );
     story.style.setProperty("--read-offset", `${-readOffset}px`);
@@ -338,9 +428,14 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       String(1 - smooth(departure, 0.32, 0.98)),
     );
     intro.toggleAttribute("data-away", fade >= 0.99);
-    const p = reduced.matches ? 0 : Math.max(0, (progress - lead) / (1 - lead));
+    const retreat = smooth(pose, 23.5, 25);
+    const p = exterior
+      ? 0.34 * (1 - retreat)
+      : reduced.matches
+        ? 0
+        : Math.max(0, (progress - lead) / (1 - lead));
     const mobile = narrow.matches;
-    if (handoff < 0.5) {
+    if (handoff < 0.5 || exterior) {
       // Slow the dolly as the scale changes from skyline to window mullions.
       const z =
         0.38 + (1 - p) ** 3 * (mobile ? 40 : 29) - 0.48 * smooth(p, 0.67, 1);
@@ -357,13 +452,13 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
         4.2 + 1.38 * (1 - smooth(p, 0, 0.48)),
         Math.min(0, z - 1),
       );
-      const offset = 1 - smooth(p, 0.02, 0.44);
+      const offset = exterior ? 1 : 1 - smooth(p, 0.02, 0.44);
       camera.fov = 39 + 18 * smooth(p, 0.48, 0.92);
       camera.setViewOffset(
         canvas.clientWidth,
         canvas.clientHeight,
         mobile ? 0 : -canvas.clientWidth * 0.205 * offset,
-        mobile ? -canvas.clientHeight * 0.18 * offset : 0,
+        mobile ? canvas.clientHeight * (exterior ? 0.19 : -0.18) * offset : 0,
         canvas.clientWidth,
         canvas.clientHeight,
       );
@@ -382,8 +477,42 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
       renderer.render(scene, camera);
     }
     const moving = Math.abs(chapter - position) > 0.0001;
-    if (handoff >= 0.5) {
-      const anchor = interior.draw(renderer, width, height, mobile, open, pose);
+    let sending = false;
+    starts.forEach((start, i) => {
+      const progress = !Number.isFinite(start)
+        ? -1
+        : reduced.matches
+          ? 1
+          : T.MathUtils.clamp((now - start) / duration, 0, 1);
+      requests[i] = progress;
+      if (progress >= 0 && progress < 1) sending = true;
+      actions[i].toggleAttribute("data-sent", progress >= 0);
+    });
+    const elapsed = Math.max(0, now - replayStart);
+    const replayButton =
+      chapters[active].querySelector<HTMLButtonElement>(".metric-replay");
+    const playing =
+      !!replayButton &&
+      !reduced.matches &&
+      elapsed < Number(replayButton.dataset.duration);
+    if (!playing) replayStart = -Infinity;
+    for (const button of replays)
+      button.toggleAttribute(
+        "data-playing",
+        playing && button === replayButton,
+      );
+    if (handoff >= 0.5 && !exterior) {
+      const anchor = interior.draw(
+        renderer,
+        width,
+        height,
+        mobile,
+        open,
+        pose,
+        requests,
+        permission?.getAttribute("aria-pressed") !== "false",
+        playing ? elapsed : Infinity,
+      );
       const settled =
         pose === active && open === 1 && handoff === 1 && crop <= 90;
       points.forEach((point, index) => {
@@ -407,6 +536,7 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     if (!route.dataset.ready) {
       // The pinned cutaway adds scroll distance above the linked demo.
       route.dataset.ready = "true";
+      measureOverflow();
       if (linkedStop) {
         requestAnimationFrame(() => {
           if (route.dataset.ready && location.hash === initialHash)
@@ -416,18 +546,45 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
     }
     if (
       !reduced.matches &&
-      (transitioning || moving || p < 0.72 || Math.abs(p - target) > 0.0001)
+      (playing ||
+        sending ||
+        transitioning ||
+        exit !== closing ||
+        moving ||
+        (!exterior && p < 0.72) ||
+        (exterior && rect.bottom > 0) ||
+        Math.abs(p - target) > 0.0001)
     )
       schedule();
   };
   function schedule() {
     if (visible && !frame) frame = requestAnimationFrame(render);
   }
-  const resize = () => {
+  const measureOverflow = () => {
     platform.style.setProperty(
       "--overflow",
       `${route.dataset.ready ? Math.max(0, story.offsetHeight - canvas.clientHeight) : 0}px`,
     );
+  };
+  let lastHeight = 0,
+    lastWidth = 0;
+  const resize = () => {
+    measureOverflow();
+    // Re-anchor the current chapter when rotation changes the length of the journey.
+    const changed =
+      lastHeight !== canvas.clientHeight || lastWidth !== canvas.clientWidth;
+    if (
+      changed &&
+      visible &&
+      pinned &&
+      current >= 0 &&
+      lastHeight &&
+      route.dataset.ready
+    ) {
+      stops[current].scrollIntoView({ behavior: "instant" });
+    }
+    lastHeight = canvas.clientHeight;
+    lastWidth = canvas.clientWidth;
     renderer.setPixelRatio(
       Math.min(devicePixelRatio, narrow.matches ? 1.35 : 1.6),
     );
@@ -455,6 +612,11 @@ export function mountArrival(canvas: HTMLCanvasElement, route: HTMLElement) {
   reduced.addEventListener("change", resize);
   return () => {
     points.forEach(dismiss);
+    permission?.removeEventListener("click", schedule);
+    for (const button of replays) button.removeEventListener("click", replay);
+    demo?.removeEventListener("click", run);
+    for (const marker of markers) marker.removeEventListener("click", jump);
+    for (const article of chapters) article.inert = false;
     observer.disconnect();
     size.disconnect();
 

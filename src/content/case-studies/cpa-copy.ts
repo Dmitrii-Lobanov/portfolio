@@ -50,24 +50,6 @@ export const cpaCopy = {
           "I defined how the modules communicated inside one frontend. The tricky part was deciding whose identity to send with each request.",
       },
     ],
-    identity: {
-      label: "02 / Request identity",
-      title: "Whose request is it?",
-      lead: "One manager could work as two partners in separate browser tabs. Chat and notifications still belonged to the manager.",
-      detail:
-        "I kept each tab’s partner ID in sessionStorage. For partner requests, the frontend used that ID to look up a short-lived token in memory.",
-      prompt: "Choose a request to trace",
-      origins: ["Tab A", "Manager", "Tab B"],
-      actions: ["View stats", "Open chat", "View stats"],
-      owners: ["Partner 1842", "Manager", "Partner 7291"],
-      routes: [
-        "Tab A → ID 1842 → partner token",
-        "Chat → original session",
-        "Tab B → ID 7291 → partner token",
-      ],
-      backend:
-        "The server authenticates every request, checks permissions and uses both identities for audit context when a manager acts for a partner.",
-    },
     architecture: "03 / Architecture",
     architectureTitle: "Data changed shape at deliberate boundaries.",
     architectureDescription:
@@ -152,24 +134,6 @@ export const cpaCopy = {
           "Я разделил фронтенд на модули и определил, как они взаимодействуют. Сложнее всего было решить, от чьего имени отправлять каждый запрос.",
       },
     ],
-    identity: {
-      label: "02 / Контекст запроса",
-      title: "От чьего имени идёт запрос?",
-      lead: "Менеджер мог работать от имени двух партнёров в разных вкладках. Чат и уведомления при этом оставались у менеджера.",
-      detail:
-        "Я сохранял ID партнёра в sessionStorage каждой вкладки. Для запросов от имени партнёра фронтенд по этому ID находил в памяти краткоживущий токен.",
-      prompt: "Выберите запрос и проследите его путь",
-      origins: ["Вкладка A", "Менеджер", "Вкладка B"],
-      actions: ["Статистика", "Открыть чат", "Статистика"],
-      owners: ["Партнёр 1842", "Менеджер", "Партнёр 7291"],
-      routes: [
-        "Вкладка A → ID 1842 → токен партнёра",
-        "Чат → исходная сессия",
-        "Вкладка B → ID 7291 → токен партнёра",
-      ],
-      backend:
-        "Сервер проверяет подлинность каждого запроса и права доступа, а для аудита учитывает, кто и от чьего имени действует.",
-    },
     architecture: "03 / Архитектура",
     architectureTitle: "Как данные проходят через слои",
     architectureDescription:
